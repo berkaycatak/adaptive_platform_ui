@@ -6,11 +6,8 @@ on:
   pull_request:
     branches: [ main, dev ]
 
-# Two Flutter versions run here:
-# - 3.38.10 is the oldest the package supports (pubspec.yaml). The iOS code
-#   uses the plugin registrar's view controller, which arrived in 3.38.
-# - 3.47.9 is the current stable, and what the example app's iOS build needs:
-#   its AppDelegate uses the UIScene APIs of Flutter 3.47.
+# Flutter 3.47.9 is the current stable and the oldest the package supports
+# (pubspec.yaml): material_ui and cupertino_ui need 3.47.
 
 jobs:
   analyze:
@@ -19,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter: ['3.38.10', '3.47.9']
+        flutter: ['3.47.9']
 
     steps:
       - name: Checkout code
@@ -45,7 +42,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        flutter: ['3.38.10', '3.47.9']
+        flutter: ['3.47.9']
 
     steps:
       - name: Checkout code
