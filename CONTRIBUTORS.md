@@ -12,6 +12,7 @@ the release is cut.
 | @monster-echo | Found that a two-pane detail pane inside the tab scaffold lost the tab bar, and pinpointed the owner lookup to fix | #173 |
 | @keithcheehui | `badgeCount` on toolbar actions, drawn by the Duo capsule, and on iOS 18 and Android | #174 |
 <<<<<<< HEAD
+<<<<<<< HEAD
 | @pento | `showSelectedIcon` on `AdaptiveSegmentedControl`, to drop the Android check mark | #188 |
 | @itsatifsiddiqui | Found why a tap never reached a tappable child of the iOS 26 context menu (the platform view joined the gesture arena first) and fixed the hit test order | #191 |
 | @luflow | Found that plain text stayed black in dark mode below a plain `CupertinoPageScaffold`, and set the default text style from the applied theme | #180 |
@@ -20,6 +21,9 @@ the release is cut.
 =======
 | @furbina-saludai | `badgeCount` on the horizontal iOS 26 toolbar, as the item's own `UIBarButtonItem.badge` | this PR |
 >>>>>>> 8482ce5 (feat: draw AdaptiveAppBarAction.badgeCount on the iOS 26 horizontal toolbar)
+=======
+| @furbina-saludai | `badgeCount` on the horizontal iOS 26 toolbar, as the item's own `UIBarButtonItem.badge` | #183 |
+>>>>>>> b0f80cd (docs: credit #183)
 
 ## 1.0.2
 
