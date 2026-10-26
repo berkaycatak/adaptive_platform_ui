@@ -17,6 +17,7 @@ the release is cut.
 | @Anderzzon | Long toolbar titles ran under the automatic back button on iOS 26; the native bar now reserves the button's width | #195 |
 | @furbina-saludai | Found that Display Zoom made an iPhone pass for a windowed iPad, which shifted the back button 62 points | #182 |
 | @furbina-saludai | `badgeCount` on the horizontal iOS 26 toolbar, as the item's own `UIBarButtonItem.badge` | #183 |
+| @furbina-saludai | `iconImage` on toolbar actions: a round picture, such as a profile photo, in place of the symbol | #184 |
 | @LRSHRS | `onOpened` and `onClosed` on `AdaptivePopupMenuButton`, so an app can tell when the native iOS 26 menu is up | #200 |
 | @xuxiaocheng0201 | Asked for and wrote `AdaptiveAlertDialog.showWithResult<T>`, which returns the value an action pops with | #178, #179 |
 | @aykuttasil | Quick taps on the iOS 26 native tab bar: the "do not block" gesture policy of Flutter 3.47 | #175 |
