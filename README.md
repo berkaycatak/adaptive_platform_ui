@@ -1499,7 +1499,7 @@ This package follows Apple's Human Interface Guidelines for iOS and Material Des
 
 ## Requirements
 
-- Flutter SDK: >=1.17.0
+- Flutter SDK: >=3.38.0 (building the example app for iOS needs 3.47.0)
 - Dart SDK: ^3.9.2
 - iOS deployment target: 15.0 or higher
 
