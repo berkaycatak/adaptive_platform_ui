@@ -174,6 +174,41 @@ void main() {
       expect(tester.getRect(backButton).left, 16 + 62);
     });
 
+    testWidgets('in landscape the bar keeps clear of the side safe area', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(874, 402);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(
+        left: 62,
+        right: 62,
+        bottom: 21,
+      );
+      tester.view.viewPadding = const FakeViewPadding(
+        left: 62,
+        right: 62,
+        bottom: 21,
+      );
+      addTearDown(tester.view.reset);
+      tester.view.display.size = tester.view.physicalSize;
+      addTearDown(tester.view.display.resetSize);
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(hostedApp(navigatorKey: nav, home: page('Home')));
+      await tester.pump();
+      nav.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => page('Detail', action: Icons.share),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getRect(backButton).left, 16 + 62);
+      expect(
+        tester.getRect(inBar(find.byIcon(Icons.share))).right,
+        lessThanOrEqualTo(874 - 62),
+      );
+    });
+
     testWidgets('back fills the toolbar height and is tappable near its edge', (
       tester,
     ) async {

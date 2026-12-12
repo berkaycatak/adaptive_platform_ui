@@ -95,7 +95,14 @@ class HostedTopToolbar extends StatelessWidget {
   }
 
   Widget _build(BuildContext context, Widget? _) {
-    final topInset = MediaQuery.viewPaddingOf(context).top;
+    final viewPadding = MediaQuery.viewPaddingOf(context);
+    final topInset = viewPadding.top;
+    // In landscape the bar keeps clear of the notch and the rounded
+    // corners, like a native bar.
+    final sides = EdgeInsets.only(
+      left: viewPadding.left,
+      right: viewPadding.right,
+    );
     final upperEntry = blend.upper;
     final lowerEntry = blend.lower;
     final upper = TopToolbarContent.of(upperEntry, titleOnly: titleOnly);
@@ -158,6 +165,7 @@ class HostedTopToolbar extends StatelessWidget {
                     key: ValueKey<Object>(lowerEntry.id),
                     content: lower,
                     backButtonWidth: lowerBack ? backWidth : 0,
+                    sides: sides,
                     opacity: lowerOpacity,
                     interactive: !upperOwns,
                   ),
@@ -166,13 +174,17 @@ class HostedTopToolbar extends StatelessWidget {
                     key: ValueKey<Object>(upperEntry.id),
                     content: upper,
                     backButtonWidth: upperBack ? backWidth : 0,
+                    sides: sides,
                     opacity: upperOpacity,
                     interactive: upperOwns,
                   ),
                 if (backOpacity != null)
                   Positioned(
                     key: const ValueKey<String>('adaptive_toolbar_back'),
-                    left: IOS26NativeToolbar.leadingInset + windowInset,
+                    left:
+                        IOS26NativeToolbar.leadingInset +
+                        sides.left +
+                        windowInset,
                     bottom: 0,
                     child: FadeTransition(
                       key: const ValueKey<String>('adaptive_toolbar_back_fade'),
@@ -203,6 +215,7 @@ class HostedTopToolbar extends StatelessWidget {
     required double backButtonWidth,
     required Animation<double> opacity,
     required bool interactive,
+    required EdgeInsets sides,
   }) {
     // alwaysIncludeSemantics: a layer that fades to zero during a back swipe
     // must not drop its semantics and restore them when the swipe comes back;
@@ -215,31 +228,34 @@ class HostedTopToolbar extends StatelessWidget {
       alwaysIncludeSemantics: true,
       child: ExcludeSemantics(
         excluding: !interactive,
-        child: IgnorePointer(
-          ignoring: !interactive,
-          child: titleOnly
-              // On iPhone Duo the title sits at the leading edge and the
-              // controls are in the trailing bar, so there is no bar to draw.
-              ? DuoToolbarTitle(
-                  title: content.title,
-                  titleWidget: content.titleOverlay,
-                )
-              : defaultTargetPlatform == TargetPlatform.iOS
-              ? IOS26NativeToolbar(
-                  title: content.title,
-                  titleWidget: content.titleOverlay,
-                  leading: content.customLeading,
-                  backButtonWidth: backButtonWidth,
-                  actions: content.actions,
-                  tintColor: content.tint,
-                  showsGradient: false,
-                  onActionTap: (index) {
-                    if (index >= 0 && index < content.actions.length) {
-                      content.actions[index].onPressed();
-                    }
-                  },
-                )
-              : _FallbackBar(content: content),
+        child: Padding(
+          padding: titleOnly ? EdgeInsets.zero : sides,
+          child: IgnorePointer(
+            ignoring: !interactive,
+            child: titleOnly
+                // On iPhone Duo the title sits at the leading edge and the
+                // controls are in the trailing bar, so there is no bar to draw.
+                ? DuoToolbarTitle(
+                    title: content.title,
+                    titleWidget: content.titleOverlay,
+                  )
+                : defaultTargetPlatform == TargetPlatform.iOS
+                ? IOS26NativeToolbar(
+                    title: content.title,
+                    titleWidget: content.titleOverlay,
+                    leading: content.customLeading,
+                    backButtonWidth: backButtonWidth,
+                    actions: content.actions,
+                    tintColor: content.tint,
+                    showsGradient: false,
+                    onActionTap: (index) {
+                      if (index >= 0 && index < content.actions.length) {
+                        content.actions[index].onPressed();
+                      }
+                    },
+                  )
+                : _FallbackBar(content: content),
+          ),
         ),
       ),
     );
