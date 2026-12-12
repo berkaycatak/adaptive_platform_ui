@@ -184,7 +184,10 @@ class AdaptiveScaffold extends StatefulWidget {
   /// iOS 18 and below, like [Scaffold.extendBody]. Set it when the bar is
   /// a custom floating one with margins, so the body shows through them
   /// instead of the scaffold background (#144). On iOS 26+ the body already
-  /// sits under the native tab bar.
+  /// sits under the native tab bar. On the open iPhone Duo it also lets the
+  /// body run under the strip that holds the vertical bar; the strip stays
+  /// in the body's `MediaQuery.padding`, so a `SafeArea` still avoids it
+  /// (#190).
   final bool extendBody;
 
   /// Background colour of the page on every platform. Null keeps the
@@ -575,6 +578,7 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> {
           useFixedToolbar: _usesFixedToolbar(context),
           tabBarHidden: widget.tabBarHidden,
           resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
+          extendBody: widget.extendBody,
           children: childrenList,
         ),
       );

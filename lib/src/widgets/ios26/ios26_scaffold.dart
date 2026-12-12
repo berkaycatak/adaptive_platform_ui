@@ -39,6 +39,7 @@ class IOS26Scaffold extends StatefulWidget {
     this.tabBarHidden = false,
     this.resizeToAvoidBottomInset,
     this.backgroundColor,
+    this.extendBody = false,
     @visibleForTesting this.debugVerticalBarEdge,
     required this.children,
   });
@@ -63,6 +64,13 @@ class IOS26Scaffold extends StatefulWidget {
 
   /// Page background; null keeps the Cupertino theme's scaffold colour.
   final Color? backgroundColor;
+
+  /// On the open iPhone Duo, whether the body runs under the strip that holds
+  /// the vertical bar, like [Scaffold.extendBody] under a bottom bar. The
+  /// strip stays in the body's `MediaQuery.padding`, so a `SafeArea` still
+  /// keeps content clear of it; a page that wants to draw under the bar, or
+  /// place its own controls beside it, does not use one there.
+  final bool extendBody;
   final bool tabBarHidden;
   final bool? resizeToAvoidBottomInset;
   final List<Widget> children;
@@ -336,7 +344,9 @@ class _IOS26ScaffoldState extends State<IOS26Scaffold>
     // The strip is on the right in most poses and on the left in the leading
     // Split View pane; the pose says which.
     final barOnLeft = pose?.onLeft ?? false;
-    final trailingInset = !duoVerticalPose
+    // With extendBody the body keeps the strip's inset as padding instead
+    // of being padded away from it.
+    final trailingInset = !duoVerticalPose || widget.extendBody
         ? 0.0
         : barOnLeft
         ? mq.padding.left
