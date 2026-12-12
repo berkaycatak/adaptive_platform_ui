@@ -168,9 +168,9 @@ class HostedTopToolbar extends StatelessWidget {
                     interactive: upperOwns,
                   ),
                 if (backOpacity != null)
-                  Positioned(
+                  PositionedDirectional(
                     key: const ValueKey<String>('adaptive_toolbar_back'),
-                    left: IOS26NativeToolbar.leadingInset + windowInset,
+                    start: IOS26NativeToolbar.leadingInset + windowInset,
                     bottom: 0,
                     child: FadeTransition(
                       key: const ValueKey<String>('adaptive_toolbar_back_fade'),
@@ -300,12 +300,15 @@ class _BackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The chevron points towards the page behind: left in a left-to-right
+    // app, right in a right-to-left one.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return SizedBox(
       height: kHostedToolbarHeight,
       width: kHostedToolbarHeight,
       child: AdaptiveButton.sfSymbol(
         onPressed: () => navigator?.maybePop(),
-        sfSymbol: const SFSymbol('chevron.left', size: 20),
+        sfSymbol: SFSymbol(rtl ? 'chevron.right' : 'chevron.left', size: 20),
         size: AdaptiveButtonSize.large,
         useSmoothRectangleBorder: false,
       ),
