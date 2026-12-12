@@ -22,6 +22,8 @@ the release is cut.
 | @xuxiaocheng0201 | Asked for and wrote `AdaptiveAlertDialog.showWithResult<T>`, which returns the value an action pops with | #178, #179 |
 | @pento | Move to the standalone `material_ui` and `cupertino_ui` packages (Flutter 3.47), with the README migration guide | #145 |
 | @Crucialjun | The same `material_ui` / `cupertino_ui` migration, proposed in parallel | #146 |
+| @robert-virkus | The same `material_ui` / `cupertino_ui` migration, proposed in parallel | #168 |
+| @bryandelgado99 | Proposed updating the example's Android build toolchain for current Flutter | #160 |
 | @itsatifsiddiqui | Open Duo, portrait: the top toolbar shares the status capsule's row (iOS 27.1 bar layout guide) | #205 |
 | @itsatifsiddiqui | Material alert dialog: left-aligned message, scrollable content at large font sizes | #203 |
 | @itsatifsiddiqui | Duo vertical bar capsules stay round when their menu closes | #202 |
