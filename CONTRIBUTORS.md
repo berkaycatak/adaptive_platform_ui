@@ -23,6 +23,7 @@ the release is cut.
 | @itsatifsiddiqui | Open Duo, portrait: the top toolbar shares the status capsule's row (iOS 27.1 bar layout guide) | #205 |
 | @itsatifsiddiqui | Material alert dialog: left-aligned message, scrollable content at large font sizes | #203 |
 | @itsatifsiddiqui | Duo vertical bar capsules stay round when their menu closes | #202 |
+| @Anderzzon | `AdaptiveAppBar.scrollEdgeEffectStyle`: soft, hard and none backdrops for the iOS 26+ toolbar, with blur and hairline like the native scroll edge effect | #196 |
 | @aykuttasil | Quick taps on the iOS 26 native tab bar: the "do not block" gesture policy of Flutter 3.47 | #175 |
 | @primer03 | Diagnosed the dropped quick taps on the iOS 26 tab bar and proposed a fix | #141 |
 | @DFelten | Diagnosed the dropped quick taps on the iOS 26 tab bar and proposed a fix | #162 |
