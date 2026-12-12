@@ -1,6 +1,7 @@
 # Changelog
 
 ## [1.1.0]
+* **FIX**: iOS 26: the toolbar follows the app's text direction. In a right-to-left app (Arabic, Hebrew) the back button and the leading group sit on the right, the trailing group on the left, and the back chevron points right, as in a native app; the bar was fixed left-to-right (#189)
 * **IMPROVEMENT**: The package is built on the standalone `material_ui` and `cupertino_ui` packages that Flutter 3.47 split out of the SDK; the SDK's own copies are frozen. Wherever an app builds a value it passes to this package (a `ThemeData`, a `CupertinoThemeData`, an `InputDecoration`), it must import `package:material_ui/material_ui.dart` and `package:cupertino_ui/cupertino_ui.dart` instead of the SDK's `material.dart` and `cupertino.dart`, since the types are distinct; the README's "Migrating to material_ui / cupertino_ui" section walks through it. The minimum Flutter is 3.47.0 and Dart 3.12 (@pento, #145; @Crucialjun, #146; @robert-virkus, #168)
 * **NEW**: iPhone Duo (open, portrait): the fixed top toolbar sits in the status capsule's row, where iOS 27.1 puts system top bars, instead of a full row below it, and the page starts right under the bar. Uses the view's bar edge insets and layout guide (iOS 27.1); earlier iOS keeps the safe area top (@itsatifsiddiqui, #205)
 * **FIX**: Android: the alert dialog's message is left aligned, as in Material 3, instead of centred, and the dialog's content scrolls, so a long message at a large font size no longer runs over the buttons and out of the dialog (@itsatifsiddiqui, #203)

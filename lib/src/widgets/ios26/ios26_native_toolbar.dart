@@ -61,12 +61,15 @@ class IOS26NativeToolbar extends StatefulWidget {
 class _IOS26NativeToolbarState extends State<IOS26NativeToolbar> {
   MethodChannel? _channel;
   bool? _lastIsDark;
+  bool? _lastIsRtl;
   int? _lastTint;
   List<AdaptiveAppBarAction>? _lastActions;
   double? _lastBackButtonWidth;
 
   bool get _isDark =>
       MediaQuery.platformBrightnessOf(context) == Brightness.dark;
+
+  bool get _isRtl => Directionality.of(context) == TextDirection.rtl;
 
   int _colorToARGB(Color color) {
     // Resolve CupertinoDynamicColor if needed
@@ -116,6 +119,16 @@ class _IOS26NativeToolbarState extends State<IOS26NativeToolbar> {
         _lastIsDark = isDark;
       } catch (e) {
         // Ignore errors if platform view is not yet ready
+      }
+    }
+
+    final isRtl = _isRtl;
+    if (_lastIsRtl != isRtl) {
+      try {
+        await ch.invokeMethod('setDirectionality', {'isRtl': isRtl});
+        _lastIsRtl = isRtl;
+      } catch (e) {
+        // The view may be gone; the next build sends the current value.
       }
     }
 
@@ -191,6 +204,7 @@ class _IOS26NativeToolbarState extends State<IOS26NativeToolbar> {
       if (widget.actions != null && widget.actions!.isNotEmpty)
         'actions': widget.actions!.map((a) => a.toNativeMap()).toList(),
       'isDark': _isDark,
+      'isRtl': _isRtl,
       if (!widget.showsGradient) 'showsGradient': false,
       if (widget.tintColor != null) 'tint': _colorToARGB(widget.tintColor!),
     };
@@ -210,11 +224,11 @@ class _IOS26NativeToolbarState extends State<IOS26NativeToolbar> {
               hitTestBehavior: PlatformViewHitTestBehavior.translucent,
             ),
           if (widget.leading != null)
-            Positioned(
-              left: IOS26NativeToolbar.leadingInset,
+            PositionedDirectional(
+              start: IOS26NativeToolbar.leadingInset,
               bottom: 3,
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: widget.leading!,
               ),
             ),
@@ -235,6 +249,7 @@ class _IOS26NativeToolbarState extends State<IOS26NativeToolbar> {
     _channel = MethodChannel('adaptive_platform_ui/ios26_toolbar_$id');
     _channel!.setMethodCallHandler(_handleMethodCall);
     _lastIsDark = _isDark;
+    _lastIsRtl = _isRtl;
     _lastTint = widget.tintColor != null
         ? _colorToARGB(widget.tintColor!)
         : null;

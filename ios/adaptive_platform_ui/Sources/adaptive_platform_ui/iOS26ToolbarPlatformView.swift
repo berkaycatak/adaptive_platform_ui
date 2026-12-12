@@ -92,6 +92,7 @@ class iOS26ToolbarPlatformView: NSObject, FlutterPlatformView {
         setupNavigationBar()
 
         if let params = args as? [String: Any] {
+            applyDirection(isRtl: params["isRtl"] as? Bool ?? false)
             configureItems(params)
             // Apply global tint color after configuring items
             if let n = params["tint"] as? NSNumber {
@@ -382,8 +383,30 @@ class iOS26ToolbarPlatformView: NSObject, FlutterPlatformView {
         channel.invokeMethod("onActionTapped", arguments: ["index": sender.tag])
     }
 
+    /// Mirrors the bar for a right-to-left app: the back button and leading
+    /// items move to the right, trailing items to the left, as UIKit does for
+    /// an Arabic or Hebrew app. The app's `Directionality` wins over the
+    /// device locale, as it does for the native tab bar.
+    private func applyDirection(isRtl: Bool) {
+        let attribute: UISemanticContentAttribute = isRtl ? .forceRightToLeft : .forceLeftToRight
+        navigationBar.semanticContentAttribute = attribute
+        containerView.semanticContentAttribute = attribute
+        if #available(iOS 17.0, *) {
+            navigationBar.traitOverrides.layoutDirection = isRtl ? .rightToLeft : .leftToRight
+            containerView.traitOverrides.layoutDirection = isRtl ? .rightToLeft : .leftToRight
+        }
+    }
+
     private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "setDirectionality":
+            guard let args = call.arguments as? [String: Any],
+                  let isRtl = (args["isRtl"] as? NSNumber)?.boolValue else {
+                result(FlutterError(code: "bad_args", message: "Missing isRtl", details: nil))
+                return
+            }
+            applyDirection(isRtl: isRtl)
+            result(nil)
         case "updateTitle":
             if let args = call.arguments as? [String: Any], let title = args["title"] as? String {
                 navigationItem.title = title

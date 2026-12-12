@@ -34,10 +34,13 @@ Widget page(String title, {IconData? action, VoidCallback? onAction}) =>
 Widget hostedApp({
   required Widget home,
   GlobalKey<NavigatorState>? navigatorKey,
+  TextDirection textDirection = TextDirection.ltr,
 }) => MaterialApp(
   navigatorKey: navigatorKey,
-  builder: (context, child) =>
-      AdaptiveToolbarHost(debugFold: forcedChrome(), child: child!),
+  builder: (context, child) => Directionality(
+    textDirection: textDirection,
+    child: AdaptiveToolbarHost(debugFold: forcedChrome(), child: child!),
+  ),
   home: home,
 );
 
@@ -195,6 +198,31 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.getRect(backButton).left, 16);
+    });
+
+    testWidgets('back sits at the trailing edge in a right-to-left app', (
+      tester,
+    ) async {
+      usePhone(tester);
+      tester.view.display.size = tester.view.physicalSize;
+      addTearDown(tester.view.display.resetSize);
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(
+        hostedApp(
+          navigatorKey: nav,
+          home: page('Home'),
+          textDirection: TextDirection.rtl,
+        ),
+      );
+      await tester.pump();
+      nav.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => page('Detail')),
+      );
+      await tester.pumpAndSettle();
+
+      // 16 points in from the right edge of the 402 wide phone, mirroring
+      // the 16 from the left in a left-to-right app.
+      expect(tester.getRect(backButton).right, 402 - 16);
     });
 
     testWidgets('back fills the toolbar height and is tappable near its edge', (
