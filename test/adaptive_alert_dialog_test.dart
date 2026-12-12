@@ -114,4 +114,57 @@ void main() {
       expect(find.text('Go?'), findsOneWidget);
     });
   });
+
+  group('AdaptiveAlertDialog Material layout', () {
+    testWidgets('a long message fits a short screen at big text sizes', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => AdaptiveAlertDialog.show(
+                context: context,
+                title: 'Delete account?',
+                message: 'This removes your profile, posts and messages. ' * 6,
+                actions: [
+                  AlertAction(
+                    title: 'Cancel',
+                    style: AlertActionStyle.cancel,
+                    onPressed: () {},
+                  ),
+                  AlertAction(
+                    title: 'Delete',
+                    style: AlertActionStyle.destructive,
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      // Without scrolling, the content overflows and pushes the buttons off
+      expect(tester.takeException(), isNull);
+      expect(find.text('Delete'), findsOneWidget);
+      // Material 3 starts the message at the same edge as the title
+      final message = tester.widget<Text>(find.textContaining('This removes'));
+      expect(message.textAlign, isNot(TextAlign.center));
+    });
+  });
 }
