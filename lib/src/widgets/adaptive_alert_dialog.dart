@@ -199,9 +199,7 @@ class AdaptiveAlertDialog {
               return CupertinoDialogAction(
                 onPressed: () {
                   action.onPressed();
-                  if (dialogRoute?.isCurrent ?? true) {
-                    Navigator.of(context).pop();
-                  }
+                  dismissDialogAfterAction(context, dialogRoute);
                 },
                 isDefaultAction: action.style == AlertActionStyle.primary,
                 isDestructiveAction:
@@ -325,18 +323,17 @@ class AdaptiveAlertDialog {
               return CupertinoDialogAction(
                 onPressed: () {
                   action.onPressed();
-                  if (dialogRoute?.isCurrent ?? true) {
-                    if (action.style == AlertActionStyle.cancel) {
-                      // Cancel button returns null
-                      Navigator.of(context).pop<String?>(null);
-                    } else {
-                      // Other buttons return the entered text
-                      final text = textController.text.trim();
-                      Navigator.of(
-                        context,
-                      ).pop<String?>(text.isNotEmpty ? text : null);
-                    }
-                  }
+                  // Cancel returns null, the other buttons the entered text
+                  final text = textController.text.trim();
+                  final String? result =
+                      action.style == AlertActionStyle.cancel || text.isEmpty
+                      ? null
+                      : text;
+                  dismissDialogAfterAction(
+                    context,
+                    dialogRoute,
+                    result: result,
+                  );
                 },
                 isDefaultAction: action.style == AlertActionStyle.primary,
                 isDestructiveAction:
@@ -466,14 +463,8 @@ class AdaptiveAlertDialog {
               TextButton(
                 onPressed: () {
                   cancelAction.onPressed();
-                  if (dialogRoute?.isCurrent ?? true) {
-                    // Cancel button always returns null for input dialogs
-                    if (input != null) {
-                      Navigator.of(context).pop<String?>(null);
-                    } else {
-                      Navigator.of(context).pop();
-                    }
-                  }
+                  // Cancel returns null, also for input dialogs
+                  dismissDialogAfterAction(context, dialogRoute);
                 },
                 child: Text(cancelAction.title),
               ),
@@ -503,18 +494,16 @@ class AdaptiveAlertDialog {
                 onPressed: action.enabled
                     ? () {
                         action.onPressed();
-                        if (dialogRoute?.isCurrent ?? true) {
-                          if (input != null) {
-                            // Input dialog - return the text
-                            final text = textController.text.trim();
-                            Navigator.of(
-                              context,
-                            ).pop<String?>(text.isNotEmpty ? text : null);
-                          } else {
-                            // Normal dialog - just close
-                            Navigator.of(context).pop();
-                          }
-                        }
+                        // An input dialog returns the entered text
+                        final text = textController.text.trim();
+                        final String? result = input != null && text.isNotEmpty
+                            ? text
+                            : null;
+                        dismissDialogAfterAction(
+                          context,
+                          dialogRoute,
+                          result: result,
+                        );
                       }
                     : null,
                 style: buttonColor != null

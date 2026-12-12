@@ -35,6 +35,25 @@ enum AlertActionStyle {
   disabled,
 }
 
+/// Closes the dialog that [route] belongs to once one of its actions has run
+/// its callback, unless the callback already did. A callback that popped with
+/// a value took the route off the navigator, so nothing is left to close. A
+/// callback that pushed a page left the dialog underneath; it is removed
+/// there without an animation, so it does not come back when the page pops.
+/// [result] is what the dialog's future completes with when this closes it.
+void dismissDialogAfterAction(
+  BuildContext context,
+  ModalRoute<Object?>? route, {
+  Object? result,
+}) {
+  final navigator = Navigator.of(context);
+  if (route == null || route.isCurrent) {
+    navigator.pop(result);
+  } else if (route.isActive) {
+    navigator.removeRoute(route, result);
+  }
+}
+
 /// A single action in an alert dialog
 class AlertAction {
   /// Creates an alert action
@@ -197,9 +216,7 @@ class _IOS26AlertDialogState extends State<IOS26AlertDialog> {
         return CupertinoDialogAction(
           onPressed: () {
             action.onPressed();
-            if (dialogRoute?.isCurrent ?? true) {
-              Navigator.of(context).pop();
-            }
+            dismissDialogAfterAction(context, dialogRoute);
           },
           isDefaultAction: action.style == AlertActionStyle.defaultAction,
           isDestructiveAction: action.style == AlertActionStyle.destructive,
@@ -226,34 +243,18 @@ class _IOS26AlertDialogState extends State<IOS26AlertDialog> {
       if (idx != null && idx >= 0 && idx < widget.actions.length) {
         final action = widget.actions[idx];
 
-        // Capture the route *before* running the callback: if the caller
-        // pops from inside `onPressed`, this route is removed from the
-        // navigator history and `isCurrent` flips to false immediately,
-        // letting us tell "caller already dismissed" apart from
-        // "caller wants the framework to dismiss".
+        // The route is taken before the callback runs: a callback that pops
+        // or pushes changes what the navigator holds. The callback runs first
+        // so that it can pop the dialog with a value of its own; the dialog
+        // is closed afterwards only if the callback left it in place. The
+        // native alert is already gone by now, this closes its Flutter route.
         final route = ModalRoute.of(context);
-
-        // 1. Let the caller pop a value (or perform side effects) first.
         action.onPressed();
-
-        // 2. Fall back to framework dismissal only if the caller did not
-        //    already close the dialog. Guarded by `mounted` because the
-        //    caller may have already torn down this State.
-        if (mounted && (route?.isCurrent ?? true)) {
-          if (widget.input != null) {
-            // Input dialog
-            if (action.style == AlertActionStyle.cancel) {
-              // Cancel button returns null for input dialogs
-              Navigator.of(context).pop<String?>(null);
-            } else {
-              // Other buttons return the text field value
-              Navigator.of(context).pop<String?>(textFieldValue);
-            }
-          } else {
-            // Normal dialog - just close without returning a value
-            Navigator.of(context).pop();
-          }
-        }
+        if (!mounted) return null;
+        final String? result = widget.input == null
+            ? null
+            : (action.style == AlertActionStyle.cancel ? null : textFieldValue);
+        dismissDialogAfterAction(context, route, result: result);
       }
     }
     return null;
