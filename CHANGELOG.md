@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 * **NEW**: `AdaptiveSegmentedControl.showSelectedIcon` (default `true`, unchanged) turns off the check mark Material's `SegmentedButton` puts on the selected segment on Android, so the selection is shown by colour alone, as on iOS (@pento, #188)
+* **FIX**: iOS 26: a plain tap on a tappable child of `AdaptiveContextMenu` (a button, a `GestureDetector`) now reaches it. The transparent platform view above the child used to join the gesture arena first and win every tap. Long press and the native menu are unchanged (@itsatifsiddiqui, #191)
 * **FIX**: iPhone Duo: a detail pane built inside the tab scaffold (a two-pane layout, nothing pushed) kept the tab bar hidden once it became the chrome owner, because the owner lookup only recognised shell routes around a nested navigator. A pane on the tab scaffold's own route now keeps the tab bar; pages pushed above the tabs still hide it (reported and diagnosed by @monster-echo, #173)
 * **NEW**: `AdaptiveAppBarAction.badgeCount` puts a count badge on a toolbar action: the native glass capsule draws it in the iPhone Duo bar ("99+" above 99), and iOS 18 and Android draw an `AdaptiveBadge` on the icon. The horizontal iOS 26 toolbar ignores it, as `UIBarButtonItem` has no badge. Null or 0 shows nothing (@keithcheehui, #174)
 
