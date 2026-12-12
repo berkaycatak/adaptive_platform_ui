@@ -19,6 +19,9 @@ the release is cut.
 | @furbina-saludai | `badgeCount` on the horizontal iOS 26 toolbar, as the item's own `UIBarButtonItem.badge` | #183 |
 | @LRSHRS | `onOpened` and `onClosed` on `AdaptivePopupMenuButton`, so an app can tell when the native iOS 26 menu is up | #200 |
 | @xuxiaocheng0201 | Asked for and wrote `AdaptiveAlertDialog.showWithResult<T>`, which returns the value an action pops with | #178, #179 |
+| @aykuttasil | Quick taps on the iOS 26 native tab bar: the "do not block" gesture policy of Flutter 3.47 | #175 |
+| @primer03 | Diagnosed the dropped quick taps on the iOS 26 tab bar and proposed a fix | #141 |
+| @DFelten | Diagnosed the dropped quick taps on the iOS 26 tab bar and proposed a fix | #162 |
 
 ## 1.0.2
 
