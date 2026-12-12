@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+* **FIX**: Android: the alert dialog's message is left aligned, as in Material 3, instead of centred, and the dialog's content scrolls, so a long message at a large font size no longer runs over the buttons and out of the dialog (@itsatifsiddiqui, #203)
 * **FIX**: iPhone Duo: a round glass capsule in the vertical bar turned square for about a second after its menu closed, because the capsule got its shape only from a layer corner radius that the closing glass animation ignores; the glass effect's own capsule corner configuration keeps it round (@itsatifsiddiqui, #202)
 * **FIX**: The package now declares Flutter 3.38 as its minimum. The iOS code has used the plugin registrar's `viewController` (new in Flutter 3.38) since 1.0.2, so it did not compile on older Flutter even though `pubspec.yaml` allowed it; building the example app for iOS needs Flutter 3.47, for its UIScene `AppDelegate`. The example's Gradle wrapper moves to 8.14 and its Android Gradle Plugin to 8.11.1 and Kotlin to 2.2.20, the minimums Flutter 3.47 accepts. CI now builds the example for the iOS simulator and runs analysis and tests on both the minimum and the current stable Flutter
 * **FIX**: iPhone Duo (open): the fixed toolbar's back button sat 62 points in from the leading edge, as in a windowed iPad app, because the engine reports the cover display's size while the app fills the larger inner display and the two shapes differ. A viewport larger than the display is never a window, so the back button is back at 16 points

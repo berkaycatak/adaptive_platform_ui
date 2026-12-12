@@ -20,6 +20,7 @@ the release is cut.
 | @furbina-saludai | `iconImage` on toolbar actions: a round picture, such as a profile photo, in place of the symbol | #184 |
 | @LRSHRS | `onOpened` and `onClosed` on `AdaptivePopupMenuButton`, so an app can tell when the native iOS 26 menu is up | #200 |
 | @xuxiaocheng0201 | Asked for and wrote `AdaptiveAlertDialog.showWithResult<T>`, which returns the value an action pops with | #178, #179 |
+| @itsatifsiddiqui | Material alert dialog: left-aligned message, scrollable content at large font sizes | #203 |
 | @itsatifsiddiqui | Duo vertical bar capsules stay round when their menu closes | #202 |
 | @aykuttasil | Quick taps on the iOS 26 native tab bar: the "do not block" gesture policy of Flutter 3.47 | #175 |
 | @primer03 | Diagnosed the dropped quick taps on the iOS 26 tab bar and proposed a fix | #141 |
