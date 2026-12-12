@@ -25,7 +25,9 @@ class AdaptiveBottomSheet {
   ///
   /// Pass exactly one of [builder] and [scrollableBuilder]. [builder] fills
   /// the sheet with any widget. [scrollableBuilder] hands the contents' scroll
-  /// view a [ScrollController] the sheet creates and disposes.
+  /// view a [ScrollController] the sheet drives: scrolling up grows the sheet
+  /// to the next detent before the contents move, and scrolling down at the
+  /// top shrinks or dismisses it, as iOS and Material sheets do.
   ///
   /// [detents] are the heights the sheet rests at; it opens at
   /// [initialDetent], which must be one of them, or at the smallest one.
@@ -65,14 +67,16 @@ class AdaptiveBottomSheet {
       context,
       CupertinoLocalizations,
     )?.modalBarrierDismissLabel;
-    final WidgetBuilder contentBuilder =
-        builder ??
-        (context) => _OwnScrollController(builder: scrollableBuilder!);
 
     // A sheet that only rests at full height is what UIKit shows as a page
     // sheet, so iOS uses the system one, which also recedes the page behind.
     final fullHeightOnly = DetentSheet.sizesOf(detents).first >= 1.0;
     if (PlatformInfo.isIOS && fullHeightOnly) {
+      // The page sheet route owns its drag, so the contents get a plain
+      // controller of their own.
+      final WidgetBuilder contentBuilder =
+          builder ??
+          (context) => _OwnScrollController(builder: scrollableBuilder!);
       return showCupertinoSheet<T>(
         context: context,
         enableDrag: isDismissible,
@@ -95,7 +99,8 @@ class AdaptiveBottomSheet {
     if (PlatformInfo.isIOS26OrHigher()) {
       return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
         IOSBottomSheetRoute<T>(
-          builder: contentBuilder,
+          builder: builder,
+          scrollableBuilder: scrollableBuilder,
           detents: detents,
           initialDetent: initialDetent,
           isDismissible: isDismissible,
@@ -110,7 +115,8 @@ class AdaptiveBottomSheet {
     if (PlatformInfo.isIOS) {
       return Navigator.of(context, rootNavigator: useRootNavigator).push<T>(
         IOSBottomSheetRoute<T>(
-          builder: contentBuilder,
+          builder: builder,
+          scrollableBuilder: scrollableBuilder,
           detents: detents,
           initialDetent: initialDetent,
           isDismissible: isDismissible,
@@ -143,7 +149,8 @@ class AdaptiveBottomSheet {
           isDismissible: isDismissible,
           dragHandle: showDragHandle ? const _MaterialDragHandle() : null,
           chromeBuilder: (context, extent, child) => child,
-          builder: contentBuilder,
+          builder: builder,
+          scrollableBuilder: scrollableBuilder,
         ),
       ),
     );

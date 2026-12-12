@@ -131,6 +131,122 @@ void main() {
       expect(given?.hasClients, isTrue);
     });
 
+    testWidgets('scrolling the contents grows the sheet, and shrinks it at '
+        'the top', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          (context) => AdaptiveBottomSheet.show<void>(
+            context: context,
+            detents: const [
+              AdaptiveSheetDetent.medium,
+              AdaptiveSheetDetent.large,
+            ],
+            scrollableBuilder: (context, controller) => ListView.builder(
+              key: _contentKey,
+              controller: controller,
+              itemCount: 60,
+              itemBuilder: (context, i) =>
+                  SizedBox(height: 48, child: Text('Row $i')),
+            ),
+          ),
+        ),
+      );
+      await _open(tester);
+      final medium = tester.getTopLeft(find.byKey(_contentKey)).dy;
+      expect(medium, greaterThan(250));
+
+      // Scrolling up grows the sheet before the rows move.
+      await tester.drag(find.byKey(_contentKey), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, lessThan(100));
+      expect(find.text('Row 0'), findsOneWidget);
+
+      // Scrolling down at the top shrinks it back, then dismisses it.
+      await tester.drag(find.byKey(_contentKey), const Offset(0, 250));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, closeTo(medium, 1));
+
+      await tester.drag(find.byKey(_contentKey), const Offset(0, 350));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_contentKey), findsNothing);
+    });
+
+    testWidgets('the handle still drags a scrolling sheet between its detents '
+        'and away', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          (context) => AdaptiveBottomSheet.show<void>(
+            context: context,
+            detents: const [
+              AdaptiveSheetDetent.medium,
+              AdaptiveSheetDetent.large,
+            ],
+            scrollableBuilder: (context, controller) => ListView(
+              key: _contentKey,
+              controller: controller,
+              children: const [Text('Row')],
+            ),
+          ),
+        ),
+      );
+      await _open(tester);
+      final medium = tester.getTopLeft(find.byKey(_contentKey)).dy;
+
+      await tester.timedDragFrom(
+        Offset(400, medium - 20),
+        const Offset(0, -200),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+      final large = tester.getTopLeft(find.byKey(_contentKey)).dy;
+      expect(large, lessThan(100));
+
+      await tester.timedDragFrom(
+        Offset(400, large - 20),
+        const Offset(0, 200),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, closeTo(medium, 1));
+
+      await tester.timedDragFrom(
+        Offset(400, medium - 20),
+        const Offset(0, 250),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(_contentKey), findsNothing);
+    });
+
+    testWidgets('a non-dismissible scrolling sheet keeps its smallest detent '
+        'under the handle', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          (context) => AdaptiveBottomSheet.show<void>(
+            context: context,
+            detents: const [AdaptiveSheetDetent.medium],
+            isDismissible: false,
+            scrollableBuilder: (context, controller) => ListView(
+              key: _contentKey,
+              controller: controller,
+              children: const [Text('Row')],
+            ),
+          ),
+        ),
+      );
+      await _open(tester);
+      final medium = tester.getTopLeft(find.byKey(_contentKey)).dy;
+
+      await tester.timedDragFrom(
+        Offset(400, medium - 20),
+        const Offset(0, 300),
+        const Duration(milliseconds: 300),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(_contentKey), findsOneWidget);
+      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, closeTo(medium, 1));
+    });
+
     testWidgets('asks for exactly one of builder and scrollableBuilder', (
       tester,
     ) async {
@@ -336,6 +452,41 @@ void main() {
         ),
         findsOneWidget,
       );
+    });
+
+    testWidgets('iOS 26: scrolling the contents grows the Liquid Glass sheet', (
+      tester,
+    ) async {
+      _pretendIOS(26);
+      await tester.pumpWidget(
+        _app(
+          (context) => AdaptiveBottomSheet.show<void>(
+            context: context,
+            detents: const [
+              AdaptiveSheetDetent.medium,
+              AdaptiveSheetDetent.large,
+            ],
+            scrollableBuilder: (context, controller) => ListView.builder(
+              key: _contentKey,
+              controller: controller,
+              itemCount: 60,
+              itemBuilder: (context, i) =>
+                  SizedBox(height: 48, child: Text('Row $i')),
+            ),
+          ),
+        ),
+      );
+      await _open(tester);
+      expect(_sheetRoute(tester), isA<IOSBottomSheetRoute<void>>());
+      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, greaterThan(250));
+
+      await tester.drag(find.byKey(_contentKey), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byKey(_contentKey)).dy, lessThan(100));
+
+      await tester.drag(find.byKey(_contentKey), const Offset(0, 600));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_contentKey), findsNothing);
     });
 
     testWidgets('iOS 26 shows other detents as a Liquid Glass sheet', (

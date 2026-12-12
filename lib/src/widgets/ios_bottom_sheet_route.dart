@@ -33,7 +33,8 @@ const double _kToolbarFadeDistance = 40;
 class IOSBottomSheetRoute<T> extends PopupRoute<T> {
   /// Creates an iOS bottom sheet route
   IOSBottomSheetRoute({
-    required this.builder,
+    this.builder,
+    this.scrollableBuilder,
     this.detents = const [AdaptiveSheetDetent.large],
     this.initialDetent,
     this.isDismissible = true,
@@ -44,10 +45,19 @@ class IOSBottomSheetRoute<T> extends PopupRoute<T> {
     String? barrierLabel,
     super.settings,
   }) : assert(detents.isNotEmpty),
+       assert(
+         (builder == null) != (scrollableBuilder == null),
+         'Pass either builder or scrollableBuilder',
+       ),
        _barrierLabel = barrierLabel;
 
   /// Builds the sheet's contents
-  final WidgetBuilder builder;
+  final WidgetBuilder? builder;
+
+  /// Builds contents that scroll on the sheet's own controller, so scrolling
+  /// grows and shrinks the sheet before the contents move. Pass exactly one
+  /// of this and [builder].
+  final ScrollableWidgetBuilder? scrollableBuilder;
 
   /// The heights the sheet rests at
   final List<AdaptiveSheetDetent> detents;
@@ -165,6 +175,7 @@ class IOSBottomSheetRoute<T> extends PopupRoute<T> {
               dragHandle: showDragHandle ? const SheetGrabber() : null,
               chromeBuilder: _buildChrome,
               builder: builder,
+              scrollableBuilder: scrollableBuilder,
             ),
           ),
         ),

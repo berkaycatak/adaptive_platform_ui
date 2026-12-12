@@ -46,7 +46,8 @@ class _BottomSheetDemoPageState extends State<BottomSheetDemoPage> {
                     AdaptiveSheetDetent.medium,
                     AdaptiveSheetDetent.large,
                   ],
-                  builder: (context) => const _ShareSheet(),
+                  scrollableBuilder: (context, controller) =>
+                      _ShareSheet(controller: controller),
                 );
                 _showResult(result);
               },
@@ -63,7 +64,8 @@ class _BottomSheetDemoPageState extends State<BottomSheetDemoPage> {
               onPressed: () async {
                 final result = await AdaptiveBottomSheet.show<String>(
                   context: context,
-                  builder: (context) => const _ShareSheet(),
+                  scrollableBuilder: (context, controller) =>
+                      _ShareSheet(controller: controller),
                 );
                 _showResult(result);
               },
@@ -189,7 +191,9 @@ class _BottomSheetDemoPageState extends State<BottomSheetDemoPage> {
 }
 
 class _ShareSheet extends StatelessWidget {
-  const _ShareSheet();
+  const _ShareSheet({required this.controller});
+
+  final ScrollController controller;
 
   static const _options = [
     ('Copy Link', CupertinoIcons.link, Icons.link),
@@ -208,6 +212,7 @@ class _ShareSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
+      controller: controller,
       padding: EdgeInsets.only(
         bottom: MediaQuery.paddingOf(context).bottom + 16,
       ),

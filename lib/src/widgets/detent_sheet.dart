@@ -50,8 +50,13 @@ class DetentSheet extends StatefulWidget {
     this.isDismissible = true,
     this.dragHandle,
     required this.chromeBuilder,
-    required this.builder,
-  }) : assert(detents.length > 0);
+    this.builder,
+    this.scrollableBuilder,
+  }) : assert(detents.length > 0),
+       assert(
+         (builder == null) != (scrollableBuilder == null),
+         'Pass either builder or scrollableBuilder',
+       );
 
   final List<AdaptiveSheetDetent> detents;
 
@@ -63,7 +68,12 @@ class DetentSheet extends StatefulWidget {
 
   final SheetChromeBuilder chromeBuilder;
 
-  final WidgetBuilder builder;
+  final WidgetBuilder? builder;
+
+  /// Builds contents that scroll with the sheet's own controller: scrolling
+  /// up grows the sheet to the next detent before the contents move, and
+  /// scrolling down at the top shrinks it, as iOS and Material sheets do.
+  final ScrollableWidgetBuilder? scrollableBuilder;
 
   /// The detents' fractions, without duplicates, smallest first
   static List<double> sizesOf(List<AdaptiveSheetDetent> detents) =>
@@ -75,7 +85,12 @@ class DetentSheet extends StatefulWidget {
 
 class _DetentSheetState extends State<DetentSheet> {
   late final ValueNotifier<double> _extent = ValueNotifier(_initialSize);
+  final _controller = DraggableScrollableController();
   bool _closing = false;
+
+  /// Fractions of the sheet's height per second above which a handle drag
+  /// is a flick to the next detent rather than a drop at the nearest one.
+  static const _flickVelocity = 1.0;
 
   List<double> get _sizes => DetentSheet.sizesOf(widget.detents);
 
@@ -90,23 +105,62 @@ class _DetentSheetState extends State<DetentSheet> {
 
   @override
   void dispose() {
+    _controller.dispose();
     _extent.dispose();
     super.dispose();
+  }
+
+  void _close() {
+    if (_closing) return;
+    _closing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent ?? false) {
+        Navigator.of(context).pop();
+      }
+    });
+  }
+
+  // The handle sits outside the scroll view when the contents scroll on the
+  // sheet's controller, so its drags move the sheet by hand.
+  void _dragHandle(DragUpdateDetails details, double height) {
+    if (!_controller.isAttached || height <= 0) return;
+    final min = widget.isDismissible ? 0.0 : _sizes.first;
+    final size = _controller.size - details.primaryDelta! / height;
+    _controller.jumpTo(size.clamp(min, _sizes.last));
+  }
+
+  void _settleHandle(DragEndDetails details, double height) {
+    if (!_controller.isAttached || height <= 0) return;
+    final size = _controller.size;
+    final stops = [if (widget.isDismissible) 0.0, ..._sizes];
+    final velocity = details.primaryVelocity! / height;
+    final double target;
+    if (velocity > _flickVelocity) {
+      target = stops.lastWhere((s) => s < size, orElse: () => stops.first);
+    } else if (velocity < -_flickVelocity) {
+      target = stops.firstWhere((s) => s > size, orElse: () => stops.last);
+    } else {
+      target = stops.reduce(
+        (a, b) => (a - size).abs() <= (b - size).abs() ? a : b,
+      );
+    }
+    if (target <= 0) {
+      _close();
+      return;
+    }
+    _controller.animateTo(
+      target,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   bool _handleExtent(DraggableScrollableNotification notification) {
     _extent.value = notification.extent;
     // A dismissible sheet may be dragged down to 0; popping there, after the
     // frame, closes it without a second animation from the route.
-    if (widget.isDismissible && !_closing && notification.extent <= 0.001) {
-      _closing = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        if (ModalRoute.of(context)?.isCurrent ?? false) {
-          Navigator.of(context).pop();
-        }
-      });
-    }
+    if (widget.isDismissible && notification.extent <= 0.001) _close();
     return false;
   }
 
@@ -118,6 +172,7 @@ class _DetentSheetState extends State<DetentSheet> {
         return NotificationListener<DraggableScrollableNotification>(
           onNotification: _handleExtent,
           child: DraggableScrollableSheet(
+            controller: _controller,
             expand: false,
             initialChildSize: _initialSize,
             minChildSize: widget.isDismissible ? 0 : sizes.first,
@@ -126,6 +181,28 @@ class _DetentSheetState extends State<DetentSheet> {
             snapSizes: sizes,
             shouldCloseOnMinExtent: false,
             builder: (context, scrollController) {
+              if (widget.scrollableBuilder case final scrollable?) {
+                final body = Column(
+                  children: [
+                    if (widget.dragHandle case final handle?)
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onVerticalDragUpdate: (details) =>
+                            _dragHandle(details, constraints.maxHeight),
+                        onVerticalDragEnd: (details) =>
+                            _settleHandle(details, constraints.maxHeight),
+                        child: handle,
+                      ),
+                    Expanded(child: scrollable(context, scrollController)),
+                  ],
+                );
+                return ValueListenableBuilder<double>(
+                  valueListenable: _extent,
+                  builder: (context, extent, child) =>
+                      widget.chromeBuilder(context, extent, child!),
+                  child: body,
+                );
+              }
               final scrollView = CustomScrollView(
                 controller: scrollController,
                 physics: const ClampingScrollPhysics(),
@@ -146,7 +223,7 @@ class _DetentSheetState extends State<DetentSheet> {
                       return SliverToBoxAdapter(
                         child: SizedBox(
                           height: math.max(0, remaining + hidden),
-                          child: Builder(builder: widget.builder),
+                          child: Builder(builder: widget.builder!),
                         ),
                       );
                     },
