@@ -99,11 +99,17 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
+      # Gradle's plugin and artifact downloads fail now and then on the
+      # runner's network; a retry turns that from a red run into a slow one.
       - name: Build example app (Android)
-        run: |
-          cd example
-          flutter pub get
-          flutter build apk --release
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 20
+          max_attempts: 3
+          command: |
+            cd example
+            flutter pub get
+            flutter build apk --release
 
   build-example-ios:
     name: Build iOS Example
