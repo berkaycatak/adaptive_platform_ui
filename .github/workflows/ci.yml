@@ -6,10 +6,20 @@ on:
   pull_request:
     branches: [ main, dev ]
 
+# Two Flutter versions run here:
+# - 3.38.10 is the oldest the package supports (pubspec.yaml). The iOS code
+#   uses the plugin registrar's view controller, which arrived in 3.38.
+# - 3.47.9 is the current stable, and what the example app's iOS build needs:
+#   its AppDelegate uses the UIScene APIs of Flutter 3.47.
+
 jobs:
   analyze:
-    name: Analyze
+    name: Analyze (Flutter ${{ matrix.flutter }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter: ['3.38.10', '3.47.9']
 
     steps:
       - name: Checkout code
@@ -18,7 +28,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.35.6'
+          flutter-version: ${{ matrix.flutter }}
           channel: 'stable'
           cache: true
 
@@ -29,9 +39,13 @@ jobs:
         run: flutter analyze --fatal-infos
 
   test:
-    name: Test
+    name: Test (Flutter ${{ matrix.flutter }})
     runs-on: ubuntu-latest
     needs: analyze
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter: ['3.38.10', '3.47.9']
 
     steps:
       - name: Checkout code
@@ -40,7 +54,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.35.6'
+          flutter-version: ${{ matrix.flutter }}
           channel: 'stable'
           cache: true
 
@@ -51,13 +65,14 @@ jobs:
         run: flutter test --coverage --reporter expanded
 
       - name: Upload coverage to Codecov
+        if: matrix.flutter == '3.47.9'
         uses: codecov/codecov-action@v4
         with:
           file: ./coverage/lcov.info
           fail_ci_if_error: false
           token: ${{ secrets.CODECOV_TOKEN }}
 
-  build-example:
+  build-example-android:
     name: Build Android Example
     runs-on: ubuntu-latest
     needs: test
@@ -77,7 +92,7 @@ jobs:
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.35.6'
+          flutter-version: '3.47.9'
           channel: 'stable'
           cache: true
 
@@ -89,3 +104,30 @@ jobs:
           cd example
           flutter pub get
           flutter build apk --release
+
+  build-example-ios:
+    name: Build iOS Example
+    # macOS 26 ships Xcode 26.6 by default, which has the iOS 26 SDK the
+    # plugin's Liquid Glass code is built against.
+    runs-on: macos-26
+    needs: test
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.9'
+          channel: 'stable'
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build example app (iOS simulator)
+        run: |
+          cd example
+          flutter pub get
+          flutter build ios --simulator --no-codesign
