@@ -66,6 +66,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # The runner's default JDK moved to 25, which the example's Gradle 8.12
+      # wrapper cannot run on. Pin a JDK that Gradle 8.12 supports.
+      - name: Set up Java for Gradle
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
