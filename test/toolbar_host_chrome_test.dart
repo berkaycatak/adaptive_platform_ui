@@ -933,6 +933,38 @@ void main() {
       expect(padding!.left, 0);
     });
 
+    testWidgets('with extendBody it runs under the strip and keeps the inset '
+        'as padding', (tester) async {
+      useDuoPane(tester, duoLeftPane);
+      EdgeInsets? padding;
+      await tester.pumpWidget(
+        hostedApp(
+          edge: SystemVerticalBarEdge.left,
+          home: IOS26Scaffold(
+            title: 'Home',
+            extendBody: true,
+            children: [
+              Builder(
+                builder: (context) {
+                  padding = MediaQuery.paddingOf(context);
+                  return const Align(
+                    alignment: Alignment.topLeft,
+                    child: Text('body:Home'),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // The body starts at the window edge, under the strip.
+      expect(tester.getTopLeft(bodyText).dx, 0);
+      // The strip is still padding, so a SafeArea keeps content clear of it.
+      expect(padding!.left, kDuoVerticalBarWidth);
+    });
+
     testWidgets('clears the bar it draws itself without a host', (
       tester,
     ) async {
