@@ -20,6 +20,8 @@ the release is cut.
 | @furbina-saludai | `iconImage` on toolbar actions: a round picture, such as a profile photo, in place of the symbol | #184 |
 | @LRSHRS | `onOpened` and `onClosed` on `AdaptivePopupMenuButton`, so an app can tell when the native iOS 26 menu is up | #200 |
 | @xuxiaocheng0201 | Asked for and wrote `AdaptiveAlertDialog.showWithResult<T>`, which returns the value an action pops with | #178, #179 |
+| @pento | Move to the standalone `material_ui` and `cupertino_ui` packages (Flutter 3.47), with the README migration guide | #145 |
+| @Crucialjun | The same `material_ui` / `cupertino_ui` migration, proposed in parallel | #146 |
 | @itsatifsiddiqui | Open Duo, portrait: the top toolbar shares the status capsule's row (iOS 27.1 bar layout guide) | #205 |
 | @itsatifsiddiqui | Material alert dialog: left-aligned message, scrollable content at large font sizes | #203 |
 | @itsatifsiddiqui | Duo vertical bar capsules stay round when their menu closes | #202 |

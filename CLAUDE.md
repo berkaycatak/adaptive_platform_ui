@@ -39,7 +39,7 @@ cd example && flutter pub get && flutter run
 flutter pub publish --dry-run
 ```
 
-CI uses Flutter 3.47.0 stable. CI pipeline: analyze -> test -> build example APK.
+CI uses Flutter 3.47.9 stable. CI pipeline: analyze -> test -> build example APK and iOS simulator app.
 
 ## Architecture
 
