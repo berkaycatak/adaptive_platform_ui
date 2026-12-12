@@ -2,6 +2,7 @@ import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:adaptive_platform_ui/src/platform/system_vertical_bar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/duo_vertical_bar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/hosted_duo_bar.dart';
+import 'package:adaptive_platform_ui/src/toolbar/hosted_top_toolbar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/toolbar_blend.dart';
 import 'package:adaptive_platform_ui/src/toolbar/toolbar_chrome_scope.dart';
 import 'package:adaptive_platform_ui/src/widgets/ios26/ios26_scaffold.dart';
@@ -1027,6 +1028,69 @@ void main() {
       await tester.pump();
 
       expect(tester.getTopLeft(bodyText).dx, kDuoVerticalBarWidth);
+    });
+  });
+
+  group('the top bar on the open iPhone Duo in portrait', () {
+    // Portrait inner display: the safe area starts below the status island,
+    // but the system puts top bars in the island's row.
+    const safeAreaTop = 82.0;
+    const systemBarTop = 24.0;
+
+    Future<(EdgeInsets, EdgeInsets)> pumpPortrait(
+      WidgetTester tester, {
+      double? barTop,
+    }) async {
+      tester.view.physicalSize = const Size(669, 951);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: safeAreaTop, bottom: 34);
+      tester.view.viewPadding = const FakeViewPadding(
+        top: safeAreaTop,
+        bottom: 34,
+      );
+      addTearDown(tester.view.reset);
+      EdgeInsets? bodyPadding;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => AdaptiveToolbarHost(
+            debugFold: duoInnerDisplay(),
+            debugTopBarTop: barTop,
+            child: child!,
+          ),
+          home: IOS26Scaffold(
+            title: 'Home',
+            children: [
+              Builder(
+                builder: (context) {
+                  bodyPadding = MediaQuery.paddingOf(context);
+                  return const SizedBox.shrink();
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+      final toolbarPadding = MediaQuery.viewPaddingOf(
+        tester.element(find.byType(HostedTopToolbar)),
+      );
+      return (toolbarPadding, bodyPadding!);
+    }
+
+    testWidgets('sits in the status row, with content right below it', (
+      tester,
+    ) async {
+      final (toolbar, body) = await pumpPortrait(tester, barTop: systemBarTop);
+      expect(toolbar.top, systemBarTop);
+      expect(body.top, systemBarTop + kToolbarContentHeight);
+    });
+
+    testWidgets('keeps the safe area top without a system bar position', (
+      tester,
+    ) async {
+      final (toolbar, body) = await pumpPortrait(tester);
+      expect(toolbar.top, safeAreaTop);
+      expect(body.top, safeAreaTop + kToolbarContentHeight);
     });
   });
 }

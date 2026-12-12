@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:foldable/foldable.dart';
 
 import '../platform/platform_info.dart';
+import '../platform/system_top_bar.dart';
 import '../platform/system_vertical_bar.dart';
 import 'duo_vertical_bar.dart';
 import 'hosted_duo_bar.dart';
@@ -30,6 +31,7 @@ class AdaptiveToolbarHost extends StatefulWidget {
     required this.child,
     @visibleForTesting this.debugFold,
     @visibleForTesting this.debugVerticalBarEdge,
+    @visibleForTesting this.debugTopBarTop,
   });
 
   /// The navigator (or whatever the app's `builder` receives).
@@ -44,6 +46,11 @@ class AdaptiveToolbarHost extends StatefulWidget {
   /// platform channel it comes from does not exist.
   @visibleForTesting
   final SystemVerticalBarEdge? debugVerticalBarEdge;
+
+  /// Replaces the system's top bar position in widget tests, where the
+  /// platform channel it comes from does not exist.
+  @visibleForTesting
+  final double? debugTopBarTop;
 
   @override
   State<AdaptiveToolbarHost> createState() => _AdaptiveToolbarHostState();
@@ -63,6 +70,9 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
   /// and in tests, where no platform channel answers.
   ValueListenable<SystemVerticalBarEdge>? _edge;
 
+  /// Where the system puts a top bar; null below iOS 27.1 and in tests.
+  ValueListenable<double?>? _barTop;
+
   /// What the debug log last reported, to print only the changes.
   SystemVerticalBarEdge _loggedEdge = SystemVerticalBarEdge.unknown;
   DuoPose? _loggedPose;
@@ -81,6 +91,7 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
       // The side the bar belongs on comes from the system, not from insets:
       // the leading Split View pane has none to read.
       _edge = SystemVerticalBar.edge..addListener(_onEdgeChanged);
+      _barTop = SystemTopBar.top..addListener(_onEdgeChanged);
     }
   }
 
@@ -97,6 +108,7 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
   @override
   void dispose() {
     _edge?.removeListener(_onEdgeChanged);
+    _barTop?.removeListener(_onEdgeChanged);
     _foldSub?.cancel();
     _blend.dispose();
     _registry.dispose();
@@ -117,6 +129,10 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
     // Resolved once: the bar, the title and the pages all read this decision.
     final pose = hostsToolbar
         ? DuoLayout.resolvePose(MediaQuery.viewPaddingOf(context), edge)
+        : null;
+    // Only the horizontal bar moves; the Duo's vertical bar poses keep their title band.
+    final barTop = pose == null
+        ? widget.debugTopBarTop ?? _barTop?.value
         : null;
     assert(() {
       // Pose bugs only reproduce on a Duo; this makes a report actionable.
@@ -148,9 +164,18 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
               // adding it only in some poses would move the navigator in the
               // element tree whenever the pose changes (moving between Split
               // View panes), and rebuild every route.
-              _BarInset(pose: pose, child: widget.child),
+              TopBarScope(
+                top: barTop,
+                child: _BarInset(pose: pose, child: widget.child),
+              ),
               if (hostsToolbar)
-                HostedTopToolbar(blend: _blend, titleOnly: pose != null),
+                _TopBarInset(
+                  top: barTop,
+                  child: HostedTopToolbar(
+                    blend: _blend,
+                    titleOnly: pose != null,
+                  ),
+                ),
               if (pose != null)
                 // The bar sits on whichever edge the pose names: the right in
                 // most poses, the left in the leading Split View pane.
@@ -199,6 +224,29 @@ class _BarInset extends StatelessWidget {
               padding: pose.addStrip(mq.padding),
               viewPadding: pose.addStrip(mq.viewPadding),
             ),
+      child: child,
+    );
+  }
+}
+
+/// Gives the fixed toolbar the system's top bar position as its top inset, so
+/// on the open iPhone Duo it sits in the status island's row.
+class _TopBarInset extends StatelessWidget {
+  const _TopBarInset({required this.top, required this.child});
+
+  final double? top;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = this.top;
+    if (top == null) return child;
+    final mq = MediaQuery.of(context);
+    return MediaQuery(
+      data: mq.copyWith(
+        padding: mq.padding.copyWith(top: top),
+        viewPadding: mq.viewPadding.copyWith(top: top),
+      ),
       child: child,
     );
   }

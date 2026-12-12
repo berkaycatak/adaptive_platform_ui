@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:foldable/foldable.dart';
 import '../../platform/platform_info.dart';
+import '../../platform/system_top_bar.dart';
 import '../../platform/system_vertical_bar.dart';
 import '../../platform/windowed_display.dart';
 import '../../style/sf_symbol.dart';
@@ -340,6 +341,11 @@ class _IOS26ScaffoldState extends State<IOS26Scaffold>
         ? mq.padding.left
         : mq.padding.right;
     if (showTopToolbar || trailingInset > 0) {
+      // Under the host on the open iPhone Duo the bar sits in the status
+      // island's row, above the safe area, so content starts right below it.
+      final hostedBarTop = (chrome?.hostsToolbar ?? false) && !duoVerticalPose
+          ? TopBarScope.maybeTopOf(context)
+          : null;
       final topInset = !showTopToolbar
           ? 0.0
           : duoVerticalPose
@@ -353,12 +359,12 @@ class _IOS26ScaffoldState extends State<IOS26Scaffold>
         child: MediaQuery(
           data: mq.copyWith(
             padding: mq.padding.copyWith(
-              top: mq.padding.top + topInset,
+              top: (hostedBarTop ?? mq.padding.top) + topInset,
               left: mq.padding.left - (barOnLeft ? trailingInset : 0),
               right: mq.padding.right - (barOnLeft ? 0 : trailingInset),
             ),
             viewPadding: mq.viewPadding.copyWith(
-              top: mq.viewPadding.top + topInset,
+              top: (hostedBarTop ?? mq.viewPadding.top) + topInset,
             ),
           ),
           child: bodyContent,
