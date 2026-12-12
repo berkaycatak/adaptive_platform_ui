@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+* **NEW**: `AdaptiveAlertDialog.showWithResult<T>` returns the value an action pops the dialog with, like `showDialog<T>`; its `actionsBuilder` gets the dialog's own context to pop from. `show` is unchanged. For both, an action's callback now runs before the dialog closes, so it can pop with a value, or push a page without the dialog coming back once that page pops (@xuxiaocheng0201, #179, closes #178)
 * **NEW**: `AdaptiveSegmentedControl.showSelectedIcon` (default `true`, unchanged) turns off the check mark Material's `SegmentedButton` puts on the selected segment on Android, so the selection is shown by colour alone, as on iOS (@pento, #188)
 * **FIX**: iOS 26: a plain tap on a tappable child of `AdaptiveContextMenu` (a button, a `GestureDetector`) now reaches it. The transparent platform view above the child used to join the gesture arena first and win every tap. Long press and the native menu are unchanged (@itsatifsiddiqui, #191)
 * **FIX**: iOS: plain `Text` with no colour of its own stayed black in dark mode below a plain `CupertinoPageScaffold`, because `CupertinoApp` takes its default text style from the light theme `AdaptiveApp` hands it. The theme mode wrapper now sets `DefaultTextStyle` from the theme it applies (@luflow, #180)
