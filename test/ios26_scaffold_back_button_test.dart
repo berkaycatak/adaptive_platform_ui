@@ -18,12 +18,9 @@ void main() {
     '(display size differs from physical viewport)',
     (tester) async {
       usePhone(tester);
-      // Simulate Display Zoom: native display bounds differ from the app's
-      // physical viewport — exactly what caused the 62 px shift on iPhone.
-      tester.view.display.size = const Size(
-        1284,
-        2778,
-      ); // iPad Pro physical size
+      // Display Zoom: the display is about 9.7% larger than the viewport in
+      // both axes, which used to cause the 62 point shift on iPhone.
+      tester.view.display.size = const Size(1284, 2778);
       addTearDown(tester.view.display.resetSize);
 
       final nav = GlobalKey<NavigatorState>();

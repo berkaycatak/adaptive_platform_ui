@@ -132,10 +132,9 @@ void main() {
       '(Display Zoom / iPhone mini scale-factor mismatch)',
       (tester) async {
         usePhone(tester);
-        // Simulate Display Zoom: native display bounds differ from the app's
-        // physical viewport — exactly what triggered the windowed-iPad branch
-        // on iPhone before the fix.
-        tester.view.display.size = const Size(500, 1080);
+        // Display Zoom: the display is about 4.8% larger than the viewport
+        // in both axes, which used to pass for a windowed iPad.
+        tester.view.display.size = const Size(421, 916);
         addTearDown(tester.view.display.resetSize);
         final nav = GlobalKey<NavigatorState>();
         await tester.pumpWidget(
@@ -151,6 +150,29 @@ void main() {
         expect(tester.getRect(backButton).left, 16);
       },
     );
+
+    testWidgets('back moves past the window controls in a windowed iPad app', (
+      tester,
+    ) async {
+      // A 500x800 window on a 2048x2732 display at 2x: the viewport no longer
+      // has the display's shape, unlike Display Zoom, which scales both axes.
+      tester.view.physicalSize = const Size(1000, 1600);
+      tester.view.devicePixelRatio = 2;
+      tester.view.padding = const FakeViewPadding(top: 48, bottom: 40);
+      tester.view.viewPadding = const FakeViewPadding(top: 48, bottom: 40);
+      addTearDown(tester.view.reset);
+      tester.view.display.size = const Size(2048, 2732);
+      addTearDown(tester.view.display.resetSize);
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(hostedApp(navigatorKey: nav, home: page('Home')));
+      await tester.pump();
+      nav.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => page('Detail')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getRect(backButton).left, 16 + 62);
+    });
 
     testWidgets('back fills the toolbar height and is tappable near its edge', (
       tester,

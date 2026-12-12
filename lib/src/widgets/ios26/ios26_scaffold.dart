@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:foldable/foldable.dart';
 import '../../platform/platform_info.dart';
 import '../../platform/system_vertical_bar.dart';
+import '../../platform/windowed_display.dart';
 import '../../style/sf_symbol.dart';
 import '../../toolbar/duo_vertical_bar.dart';
 import '../../toolbar/toolbar_chrome_scope.dart';
@@ -174,27 +175,8 @@ class _IOS26ScaffoldState extends State<IOS26Scaffold>
     }
   }
 
-  /// Whether the app runs in a windowed iPadOS mode (Stage Manager /
-  /// Slide Over / Split View), where the system's window controls offset the
-  /// back button.
-  ///
-  /// iPhones are never windowed in this sense. Display Zoom and certain
-  /// iPhone mini scale factors can make [View.display.size] differ from
-  /// [logicalSize × DPR] even on a full-screen iPhone, so we gate the check
-  /// on the viewport's shortest side being at least 600 logical pixels — the
-  /// conventional Flutter threshold for iPad form factors.
-  bool _getIsWindowed() {
-    final logicalSize = MediaQuery.sizeOf(context);
-    if (logicalSize.shortestSide < 600) return false;
-    final displaySize = View.of(context).display.size;
-    final devicePixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final viewportSize = Size(
-      logicalSize.width * devicePixelRatio,
-      logicalSize.height * devicePixelRatio,
-    );
-    return (displaySize.longestSide - viewportSize.longestSide).abs() > 1 ||
-        (displaySize.shortestSide - viewportSize.shortestSide).abs() > 1;
-  }
+  /// Whether the system's window controls offset the back button.
+  bool _getIsWindowed() => isWindowedDisplay(context);
 
   @override
   Widget build(BuildContext context) {

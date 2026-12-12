@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../style/sf_symbol.dart';
 import '../widgets/adaptive_app_bar_action.dart';
 import '../widgets/adaptive_button.dart';
+import '../platform/windowed_display.dart';
 import '../widgets/ios26/ios26_native_toolbar.dart';
 import 'duo_vertical_bar.dart';
 import 'toolbar_blend.dart';
@@ -244,23 +245,8 @@ class HostedTopToolbar extends StatelessWidget {
     );
   }
 
-  /// Whether the app runs in a window smaller than the display (iPadOS
-  /// multitasking), where the system's window controls take the bar's leading
-  /// corner.
-  ///
-  /// iPhones are never windowed in this sense. Display Zoom and certain
-  /// iPhone mini scale factors can make [View.display.size] differ from
-  /// [logicalSize × DPR] even on a full-screen iPhone, so we gate the check
-  /// on the viewport's shortest side being at least 600 logical pixels — the
-  /// conventional Flutter threshold for iPad form factors.
-  static bool _isWindowed(BuildContext context) {
-    final logicalSize = MediaQuery.sizeOf(context);
-    if (logicalSize.shortestSide < 600) return false;
-    final display = View.of(context).display.size;
-    final viewport = logicalSize * MediaQuery.devicePixelRatioOf(context);
-    return (display.longestSide - viewport.longestSide).abs() > 1 ||
-        (display.shortestSide - viewport.shortestSide).abs() > 1;
-  }
+  /// Whether the system's window controls take the bar's leading corner.
+  static bool _isWindowed(BuildContext context) => isWindowedDisplay(context);
 }
 
 /// The soft gradient that keeps the bar readable over scrolling content.
