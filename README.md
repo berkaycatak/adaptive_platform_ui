@@ -1232,7 +1232,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  adaptive_platform_ui: ^1.0.0
+  adaptive_platform_ui: ^1.1.0
 ```
 
 Then run:
