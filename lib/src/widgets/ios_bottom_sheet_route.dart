@@ -1,7 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show Material, MaterialType;
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import '../toolbar/hosted_top_toolbar.dart' show kHostedToolbarHeight;
 import '../toolbar/toolbar_chrome_scope.dart';
@@ -42,14 +42,13 @@ class IOSBottomSheetRoute<T> extends PopupRoute<T> {
     this.backgroundColor,
     this.blurStyle = BlurStyle.systemMaterial,
     this.liquidGlass = true,
-    String? barrierLabel,
+    this._barrierLabel,
     super.settings,
   }) : assert(detents.isNotEmpty),
        assert(
          (builder == null) != (scrollableBuilder == null),
          'Pass either builder or scrollableBuilder',
-       ),
-       _barrierLabel = barrierLabel;
+       );
 
   /// Builds the sheet's contents
   final WidgetBuilder? builder;
