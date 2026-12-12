@@ -24,6 +24,7 @@ the release is cut.
 | @itsatifsiddiqui | Material alert dialog: left-aligned message, scrollable content at large font sizes | #203 |
 | @itsatifsiddiqui | Duo vertical bar capsules stay round when their menu closes | #202 |
 | @Anderzzon | `AdaptiveAppBar.scrollEdgeEffectStyle`: soft, hard and none backdrops for the iOS 26+ toolbar, with blur and hairline like the native scroll edge effect | #196 |
+| @MuhammadAbdullahIqbal23 | `AdaptiveBottomSheet` with detents: Liquid Glass sheet on iOS 26+, page sheet and opaque sheet on iOS 18, Material 3 sheet on Android | #176 |
 | @aykuttasil | Quick taps on the iOS 26 native tab bar: the "do not block" gesture policy of Flutter 3.47 | #175 |
 | @primer03 | Diagnosed the dropped quick taps on the iOS 26 tab bar and proposed a fix | #141 |
 | @DFelten | Diagnosed the dropped quick taps on the iOS 26 tab bar and proposed a fix | #162 |
