@@ -4,7 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AdaptiveAlertDialogInput.show', () {
-    testWidgets('show returns the value passed to Navigator.pop', (tester) async {
+    testWidgets('show returns the value passed to Navigator.pop', (
+      tester,
+    ) async {
       late Future<bool?> result;
 
       await tester.pumpWidget(
