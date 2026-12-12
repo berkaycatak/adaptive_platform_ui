@@ -2,7 +2,7 @@ import Flutter
 import UIKit
 
 /// Streams where UIKit puts a top bar in this window
-/// (`UIView.edgeInsets(for: .bar(onEdge: .top, extent:))`, iOS 27.1) to Dart,
+/// (the bar layout region of iOS 27.1, see `BarLayoutRegion`) to Dart,
 /// as the bar's top in points, or "unsupported" before iOS 27.1.
 ///
 /// On the open iPhone Duo in portrait the safe area starts below the status
@@ -68,7 +68,9 @@ final class TopBarStreamHandler: NSObject, FlutterStreamHandler {
     }
 
     static func barTop(of view: UIView) -> Any {
-        guard #available(iOS 27.1, *) else { return "unsupported" }
-        return Double(view.edgeInsets(for: .bar(onEdge: UIRectEdge.top, extent: 44)).top)
+        guard let insets = BarLayoutRegion.edgeInsets(in: view, edge: .top, extent: 44) else {
+            return "unsupported"
+        }
+        return Double(insets.top)
     }
 }

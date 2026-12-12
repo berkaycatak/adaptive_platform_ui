@@ -157,12 +157,9 @@ class iOS26ToolbarPlatformView: NSObject, FlutterPlatformView {
 
         // The bar sits where the system puts top bars: below the status bar on
         // iPhones, in the status island's row on the open iPhone Duo.
-        let topAnchor: NSLayoutYAxisAnchor
-        if #available(iOS 27.1, *) {
-            topAnchor = containerView.layoutGuide(for: .bar(onEdge: UIRectEdge.top, extent: 44)).topAnchor
-        } else {
-            topAnchor = containerView.safeAreaLayoutGuide.topAnchor
-        }
+        let topAnchor =
+            BarLayoutRegion.layoutGuide(in: containerView, edge: .top, extent: 44)?.topAnchor
+            ?? containerView.safeAreaLayoutGuide.topAnchor
         NSLayoutConstraint.activate([
             navigationBar.topAnchor.constraint(equalTo: topAnchor),
             navigationBar.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
