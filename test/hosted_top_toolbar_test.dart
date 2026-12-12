@@ -174,6 +174,29 @@ void main() {
       expect(tester.getRect(backButton).left, 16 + 62);
     });
 
+    testWidgets('back stays at left:16 on the open iPhone Duo', (tester) async {
+      // iOS 27.1 reports the cover display (1398x2034 at 3x) while the app
+      // fills the inner display (669x951 at 3x). The shapes differ, which
+      // used to pass for a window, but a window is never larger than its
+      // display.
+      tester.view.physicalSize = const Size(2007, 2853);
+      tester.view.devicePixelRatio = 3;
+      tester.view.padding = const FakeViewPadding(top: 246, bottom: 102);
+      tester.view.viewPadding = const FakeViewPadding(top: 246, bottom: 102);
+      addTearDown(tester.view.reset);
+      tester.view.display.size = const Size(1398, 2034);
+      addTearDown(tester.view.display.resetSize);
+      final nav = GlobalKey<NavigatorState>();
+      await tester.pumpWidget(hostedApp(navigatorKey: nav, home: page('Home')));
+      await tester.pump();
+      nav.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => page('Detail')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.getRect(backButton).left, 16);
+    });
+
     testWidgets('back fills the toolbar height and is tappable near its edge', (
       tester,
     ) async {

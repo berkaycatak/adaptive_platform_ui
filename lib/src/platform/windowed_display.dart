@@ -11,11 +11,20 @@ import 'package:flutter/widgets.dart';
 /// alike, so the viewport keeps the display's shape. A window changes the
 /// shape, so only a difference between the two axes' scale factors counts.
 /// A window that happens to keep the display's exact proportions is missed.
+///
+/// A window is never larger than its display. On the open iPhone Duo the
+/// engine still reports the cover display's size while the app fills the
+/// larger inner display, so a viewport that exceeds the display in either
+/// axis is full screen, whatever its shape.
 bool isWindowedDisplay(BuildContext context) {
   final display = View.of(context).display.size;
   final viewport =
       MediaQuery.sizeOf(context) * MediaQuery.devicePixelRatioOf(context);
   if (display.isEmpty || viewport.isEmpty) return false;
+  if (viewport.longestSide > display.longestSide ||
+      viewport.shortestSide > display.shortestSide) {
+    return false;
+  }
   final longScale = display.longestSide / viewport.longestSide;
   final shortScale = display.shortestSide / viewport.shortestSide;
   return (longScale / shortScale - 1).abs() > 0.005;
