@@ -156,7 +156,7 @@ final class NativeRootTabBarController: UITabBarController, UITabBarControllerDe
         guard filePath.isEmpty && networkUrl.isEmpty else {
             let avatar = NativeRootTabImages.loadRuntimeImage(filePath: filePath, networkURL: networkUrl)
             tab.image = (avatar ?? UIImage(systemName: "person.crop.circle"))?.withRenderingMode(.alwaysOriginal)
-            tab.selectedImage = nil
+            Self.setSelectedImage(nil, on: tab)
             guard avatar == nil, !networkUrl.isEmpty else { return }
             NativeRootTabImages.fetchNetworkImageIfNeeded(urlString: networkUrl) { [weak self, weak tab] image in
                 // The avatar may have changed while this one downloaded.
@@ -177,7 +177,14 @@ final class NativeRootTabBarController: UITabBarController, UITabBarControllerDe
                 }.withRenderingMode(.alwaysOriginal)
             }
         } ?? image
-        tab.selectedImage = Self.icon(symbol: item["selectedSfSymbol"], asset: item["selectedAssetName"])
+        Self.setSelectedImage(Self.icon(symbol: item["selectedSfSymbol"], asset: item["selectedAssetName"]), on: tab)
+    }
+
+    /// Set through KVC: `UITab.selectedImage` is missing from older SDKs, which
+    /// the plugin must still build with.
+    private static func setSelectedImage(_ image: UIImage?, on tab: UITab) {
+        guard tab.responds(to: NSSelectorFromString("setSelectedImage:")) else { return }
+        tab.setValue(image, forKey: "selectedImage")
     }
 
     /// An SF Symbol, else an image in the app's asset catalog, else a Flutter asset.
