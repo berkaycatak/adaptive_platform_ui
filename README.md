@@ -1531,6 +1531,47 @@ For production apps, use Flutter's built-in `TabBar` or implement search within 
 
 See the example app's Native Search Tab demo page for detailed technical explanation.
 
+### NativeRootTabBar (iOS 27+)
+
+A system tab bar: the whole Flutter view goes inside a real `UITabBarController`, so iOS draws and places the bar. You get the native Liquid Glass bar at the bottom, and on iPhone Duo the bar moves into the vertical bar with the native selection animation. It is opt-in and does not change `AdaptiveBottomNavigationBar` or `IOS26NativeSearchTabBar`.
+
+`NativeRootTabBar` draws nothing in Flutter. Put it anywhere in the tab page, and show a Flutter tab bar where `NativeRootTabBar.isSupported` is false (Android, iOS before 27):
+
+```dart
+AdaptiveScaffold(
+  bottomNavigationBar: NativeRootTabBar.isSupported
+      ? null
+      : AdaptiveBottomNavigationBar(
+          items: destinations,
+          selectedIndex: index,
+          onTap: (value) => setState(() => index = value),
+        ),
+  body: Stack(
+    children: [
+      pages[index],
+      if (NativeRootTabBar.isSupported)
+        NativeRootTabBar(
+          destinations: destinations,
+          selectedIndex: index,
+          onTap: (value) => setState(() => index = value),
+          // Optional: a button beside the tabs, such as Create
+          action: NativeTabAction(
+            sfSymbol: 'plus',
+            label: 'Create',
+            onPressed: () {},
+          ),
+        ),
+    ],
+  ),
+)
+```
+
+- Icons: SF Symbols (with `selectedIcon`), Flutter assets, and file or network images (shown as round avatars).
+- Badges: `badgeText`, or `badgeCount` (99+ above 99), with `badgeColor` and `badgeTextColor`, like `AdaptiveBottomNavigationBar`.
+- Colours: the selected tab takes the app's `CupertinoTheme` primary colour, or `selectedItemColor`. `unselectedItemColor` colours the other tabs' icons. Both follow light and dark mode.
+- The bar hides while another route (page, sheet or dialog) covers the tab page.
+- Do not use it together with `IOS26NativeSearchTabBar`: both put a tab bar controller at the window root.
+
 ---
 
 ## Widget Catalog
