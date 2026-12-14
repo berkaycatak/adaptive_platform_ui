@@ -393,6 +393,15 @@ class _HomePageState extends State<HomePage> {
                 routeName: RouterService.routes.nativeSearchTab,
                 isCritical: true,
               ),
+              _DemoItem(
+                icon: PlatformInfo.isIOS
+                    ? CupertinoIcons.square_grid_2x2
+                    : Icons.tab,
+                title: 'Native Root Tab Bar',
+                description: 'iOS 27+: the system tab bar holds the whole app',
+                routeName: RouterService.routes.nativeRootTab,
+                isNew: true,
+              ),
             ],
           ),
 

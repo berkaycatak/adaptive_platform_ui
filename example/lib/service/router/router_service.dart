@@ -12,6 +12,7 @@ import 'package:adaptive_platform_ui_example/pages/demos/card_demo_page.dart';
 import 'package:adaptive_platform_ui_example/pages/demos/checkbox_demo_page.dart';
 import 'package:adaptive_platform_ui_example/pages/demos/context_menu_demo_page.dart';
 import 'package:adaptive_platform_ui_example/pages/demos/demo_tabbar_page.dart';
+import 'package:adaptive_platform_ui_example/pages/demos/native_root_tab_demo_page.dart';
 import 'package:adaptive_platform_ui_example/pages/demos/native_search_tab_demo_page.dart';
 import 'package:adaptive_platform_ui_example/pages/demos/popup_menu_demo_page.dart';
 import 'package:adaptive_platform_ui_example/pages/demos/appbar_title_demo_page.dart';
@@ -203,6 +204,11 @@ class RouterService {
                     path: routes.nativeSearchTab,
                     builder: (context, state) =>
                         const NativeSearchTabDemoPage(),
+                  ),
+                  GoRoute(
+                    name: routes.nativeRootTab,
+                    path: routes.nativeRootTab,
+                    builder: (context, state) => const NativeRootTabDemoPage(),
                   ),
                   GoRoute(
                     name: routes.snackbar,
