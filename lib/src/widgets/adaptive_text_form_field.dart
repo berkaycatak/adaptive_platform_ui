@@ -5,7 +5,7 @@ import '../platform/platform_info.dart';
 
 /// An adaptive text form field that renders platform-specific styles
 ///
-/// On iOS: Uses CupertinoTextFormFieldRow
+/// On iOS: Uses a CupertinoTextField integrated with the surrounding Form.
 /// On Android: Uses Material TextFormField
 class AdaptiveTextFormField extends StatelessWidget {
   /// Creates an adaptive text form field
@@ -46,7 +46,7 @@ class AdaptiveTextFormField extends StatelessWidget {
     this.autofillHints,
   });
 
-  /// Controls the text being edited.
+  /// Controls the text being edited. Its text supplies the initial form value.
   final TextEditingController? controller;
 
   /// Defines the keyboard focus for this widget.
@@ -56,7 +56,7 @@ class AdaptiveTextFormField extends StatelessWidget {
   /// the text entry field is empty.
   final String? placeholder;
 
-  /// An optional value to initialize the form field to, or null otherwise.
+  /// The initial text when no [controller] is supplied.
   final String? initialValue;
 
   /// The type of keyboard to use for editing the text.
@@ -157,24 +157,27 @@ class AdaptiveTextFormField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (PlatformInfo.isIOS) {
-      return _buildCupertinoTextFormField(context);
+      return _CupertinoTextFormField(this);
     }
 
     return _buildMaterialTextFormField(context);
   }
 
-  Widget _buildCupertinoTextFormField(BuildContext context) {
-    return FormField<String>(
-      initialValue: controller == null ? (initialValue ?? '') : null,
+  Widget _buildCupertinoTextFormField(String resetText) {
+    return _CupertinoFormField(
+      controller: controller,
+      initialValue: resetText,
+      onChanged: onChanged,
+      enabled: enabled,
       validator: validator,
       onSaved: onSaved,
       autovalidateMode: autovalidateMode ?? AutovalidateMode.disabled,
-      builder: (FormFieldState<String> field) {
+      builder: (field) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CupertinoTextField(
-              controller: controller,
+              controller: (field as _CupertinoFormFieldState).controller,
               focusNode: focusNode,
               placeholder: placeholder,
               keyboardType: keyboardType,
@@ -218,10 +221,7 @@ class AdaptiveTextFormField extends StatelessWidget {
                           ),
                         )
                       : null),
-              onChanged: (value) {
-                field.didChange(value);
-                onChanged?.call(value);
-              },
+              onChanged: onChanged,
               onSubmitted: onSubmitted,
               onTap: onTap,
               inputFormatters: inputFormatters,
@@ -307,5 +307,111 @@ class AdaptiveTextFormField extends StatelessWidget {
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
           ),
     );
+  }
+}
+
+// Capture the controller's starting text once. Rebuilding a parent after an
+// edit must not change the value FormField.reset() restores.
+class _CupertinoTextFormField extends StatefulWidget {
+  const _CupertinoTextFormField(this.field);
+
+  final AdaptiveTextFormField field;
+
+  @override
+  State<_CupertinoTextFormField> createState() =>
+      _CupertinoTextFormFieldState();
+}
+
+class _CupertinoTextFormFieldState extends State<_CupertinoTextFormField> {
+  late String? _initialText = widget.field.controller?.text;
+
+  @override
+  void didUpdateWidget(_CupertinoTextFormField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.field.controller != oldWidget.field.controller) {
+      _initialText = widget.field.controller?.text;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.field._buildCupertinoTextFormField(
+        _initialText ?? widget.field.initialValue ?? '',
+      );
+}
+
+class _CupertinoFormField extends FormField<String> {
+  const _CupertinoFormField({
+    required this.controller,
+    required super.initialValue,
+    required this.onChanged,
+    required super.enabled,
+    required super.validator,
+    required super.onSaved,
+    required super.autovalidateMode,
+    required super.builder,
+  });
+
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  FormFieldState<String> createState() => _CupertinoFormFieldState();
+}
+
+class _CupertinoFormFieldState extends FormFieldState<String> {
+  late TextEditingController controller;
+
+  @override
+  _CupertinoFormField get widget => super.widget as _CupertinoFormField;
+
+  @override
+  void initState() {
+    super.initState();
+    controller =
+        widget.controller ?? TextEditingController(text: widget.initialValue);
+    controller.addListener(_syncText);
+  }
+
+  @override
+  void didUpdateWidget(_CupertinoFormField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller == widget.controller) return;
+
+    final previous = controller;
+    previous.removeListener(_syncText);
+    controller =
+        widget.controller ?? TextEditingController.fromValue(previous.value);
+    if (oldWidget.controller == null) previous.dispose();
+    setValue(controller.text);
+    controller.addListener(_syncText);
+  }
+
+  void _syncText() {
+    // Selection and composing changes should not trigger form validation.
+    if (controller.text != value) didChange(controller.text);
+  }
+
+  @override
+  void didChange(String? value) {
+    super.didChange(value);
+    if (controller.text != value) controller.text = value ?? '';
+  }
+
+  @override
+  void reset() {
+    final text = widget.initialValue!;
+    // Ignore the controller notification while resetting interaction and errors.
+    setValue(text);
+    controller.value = TextEditingValue(text: text);
+    super.reset();
+    widget.onChanged?.call(text);
+  }
+
+  @override
+  void dispose() {
+    controller.removeListener(_syncText);
+    if (widget.controller == null) controller.dispose();
+    super.dispose();
   }
 }
