@@ -13,7 +13,10 @@ class AdaptiveDatePicker {
 
   /// Shows a platform-adaptive date picker
   ///
-  /// Returns the selected [DateTime] or null if cancelled
+  /// Returns the selected [DateTime] or null if cancelled.
+  ///
+  /// On iOS, the initial time is rounded to the nearest [minuteInterval]
+  /// within the bounds. Throws [ArgumentError] if no interval fits.
   static Future<DateTime?> show({
     required BuildContext context,
     required DateTime initialDate,
@@ -61,7 +64,22 @@ class AdaptiveDatePicker {
     required int minuteInterval,
   }) async {
     // CupertinoDatePicker asserts the initial value already sits on the grid.
-    final alignedInitial = alignDateTimeToInterval(initialDate, minuteInterval);
+    var alignedInitial = alignDateTimeToInterval(initialDate, minuteInterval);
+    if (minuteInterval > 1) {
+      // Rounding a valid initial time can cross either bound, even midnight.
+      final step = Duration(minutes: minuteInterval);
+      if (alignedInitial.isAfter(lastDate)) {
+        alignedInitial = alignedInitial.subtract(step);
+      } else if (alignedInitial.isBefore(firstDate)) {
+        alignedInitial = alignedInitial.add(step);
+      }
+      if (alignedInitial.isBefore(firstDate) ||
+          alignedInitial.isAfter(lastDate)) {
+        throw ArgumentError(
+          'No selectable time within the date bounds for minuteInterval $minuteInterval.',
+        );
+      }
+    }
     DateTime selectedDate = alignedInitial;
 
     return showCupertinoModalPopup<DateTime>(
@@ -100,8 +118,9 @@ class AdaptiveDatePicker {
         initialDate: initialDate,
         firstDate: firstDate,
         lastDate: lastDate,
-        initialDatePickerMode:
-            isMonthYear ? DatePickerMode.year : initialDatePickerMode,
+        initialDatePickerMode: isMonthYear
+            ? DatePickerMode.year
+            : initialDatePickerMode,
       );
       if (picked == null) return null;
       date = isMonthYear ? DateTime(picked.year, picked.month, 1) : picked;
