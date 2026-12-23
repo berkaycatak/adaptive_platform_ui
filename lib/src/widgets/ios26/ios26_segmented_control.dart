@@ -143,7 +143,18 @@ class _IOS26SegmentedControlState extends State<IOS26SegmentedControl> {
   void didUpdateWidget(IOS26SegmentedControl oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.selectedIndex != oldWidget.selectedIndex) {
+    if (widget.enabled != oldWidget.enabled) {
+      _channel.invokeMethod('setEnabled', {'enabled': widget.enabled});
+    }
+
+    // Apply selection together with new segments so the index always refers
+    // to the new list, even when the list shrinks.
+    if (!listEquals(oldWidget.labels, widget.labels) ||
+        !listEquals(oldWidget.icons, widget.icons) ||
+        oldWidget.iconSize != widget.iconSize ||
+        oldWidget.iconColor != widget.iconColor) {
+      _channel.invokeMethod('setSegments', _buildCreationParams());
+    } else if (widget.selectedIndex != oldWidget.selectedIndex) {
       _channel.invokeMethod('setSelectedIndex', {
         'index': widget.selectedIndex,
       });
@@ -176,9 +187,7 @@ class _IOS26SegmentedControlState extends State<IOS26SegmentedControl> {
 
     final effectiveSelectedTextColor =
         widget.selectedTextColor ??
-        (widget.color != null
-            ? CupertinoColors.white
-            : effectiveTextColor);
+        (widget.color != null ? CupertinoColors.white : effectiveTextColor);
 
     return <String, dynamic>{
       'textColor': _colorToARGB(effectiveTextColor),
