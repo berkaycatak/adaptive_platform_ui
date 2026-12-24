@@ -140,6 +140,8 @@ class IOS26Button extends StatefulWidget {
   /// Whether the button is enabled
   final bool enabled;
 
+  bool get _isEnabled => enabled && onPressed != null;
+
   /// The amount of space to surround the child inside the button
   final EdgeInsetsGeometry? padding;
 
@@ -199,7 +201,7 @@ class _IOS26ButtonState extends State<IOS26Button> {
   Future<dynamic> _handleMethod(MethodCall call) async {
     switch (call.method) {
       case 'pressed':
-        if (widget.enabled && widget.onPressed != null) {
+        if (widget._isEnabled) {
           widget.onPressed!();
         }
         break;
@@ -217,10 +219,8 @@ class _IOS26ButtonState extends State<IOS26Button> {
       });
     }
 
-    if (oldWidget.enabled != widget.enabled) {
-      _channel.invokeMethod('setEnabled', {
-        'enabled': widget.enabled && widget.onPressed != null,
-      });
+    if (oldWidget._isEnabled != widget._isEnabled) {
+      _channel.invokeMethod('setEnabled', {'enabled': widget._isEnabled});
     }
 
     if (oldWidget.label != widget.label) {
@@ -260,7 +260,7 @@ class _IOS26ButtonState extends State<IOS26Button> {
       'label': widget.label,
       'style': _styleToString(widget.style),
       'size': _sizeToString(widget.size),
-      'enabled': widget.enabled && widget.onPressed != null,
+      'enabled': widget._isEnabled,
       'color': widget.color != null ? _colorToHex(widget.color!) : null,
       'textColor': widget.textColor != null
           ? _colorToHex(widget.textColor!)
@@ -348,7 +348,9 @@ class _IOS26ButtonState extends State<IOS26Button> {
                   Center(
                     child: IgnorePointer(
                       child: Padding(
-                        padding: widget.padding ?? const EdgeInsets.symmetric(horizontal: 16.0),
+                        padding:
+                            widget.padding ??
+                            const EdgeInsets.symmetric(horizontal: 16.0),
                         child: widget.child!,
                       ),
                     ),
