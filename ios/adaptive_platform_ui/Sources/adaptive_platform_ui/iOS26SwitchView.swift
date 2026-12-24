@@ -153,16 +153,14 @@ class iOS26SwitchView: NSObject, FlutterPlatformView {
             result(nil)
 
         case "setActiveColor":
-            if let args = call.arguments as? [String: Any],
-               let argb = args["color"] as? Int {
-                switchControl.onTintColor = UIColor(argb: argb)
+            if let args = call.arguments as? [String: Any] {
+                switchControl.onTintColor = (args["color"] as? Int).map { UIColor(argb: $0) }
             }
             result(nil)
 
         case "setThumbColor":
-            if let args = call.arguments as? [String: Any],
-               let argb = args["color"] as? Int {
-                switchControl.thumbTintColor = UIColor(argb: argb)
+            if let args = call.arguments as? [String: Any] {
+                switchControl.thumbTintColor = (args["color"] as? Int).map { UIColor(argb: $0) }
             }
             result(nil)
 

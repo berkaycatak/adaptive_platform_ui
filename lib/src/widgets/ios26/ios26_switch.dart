@@ -98,17 +98,15 @@ class _IOS26SwitchState extends State<IOS26Switch> {
       _channel.invokeMethod('setValue', {'value': widget.value});
     }
 
-    if (oldWidget.activeColor != widget.activeColor &&
-        widget.activeColor != null) {
+    if (oldWidget.activeColor != widget.activeColor) {
       _channel.invokeMethod('setActiveColor', {
-        'color': _colorToARGB(widget.activeColor!),
+        'color': widget.activeColor?.toARGB32(),
       });
     }
 
-    if (oldWidget.thumbColor != widget.thumbColor &&
-        widget.thumbColor != null) {
+    if (oldWidget.thumbColor != widget.thumbColor) {
       _channel.invokeMethod('setThumbColor', {
-        'color': _colorToARGB(widget.thumbColor!),
+        'color': widget.thumbColor?.toARGB32(),
       });
     }
 
@@ -126,18 +124,11 @@ class _IOS26SwitchState extends State<IOS26Switch> {
       'value': widget.value,
       'enabled': widget.onChanged != null,
       if (widget.activeColor != null)
-        'activeColor': _colorToARGB(widget.activeColor!),
+        'activeColor': widget.activeColor!.toARGB32(),
       if (widget.thumbColor != null)
-        'thumbColor': _colorToARGB(widget.thumbColor!),
+        'thumbColor': widget.thumbColor!.toARGB32(),
       'isDark': MediaQuery.platformBrightnessOf(context) == Brightness.dark,
     };
-  }
-
-  int _colorToARGB(Color color) {
-    return (((color.a * 255.0).round() & 0xFF) << 24) |
-        (((color.r * 255.0).round() & 0xFF) << 16) |
-        (((color.g * 255.0).round() & 0xFF) << 8) |
-        ((color.b * 255.0).round() & 0xFF);
   }
 
   @override
