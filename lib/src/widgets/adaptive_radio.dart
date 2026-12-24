@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../platform/platform_info.dart';
+import 'ios_selection_control.dart';
 
 /// An adaptive radio button that renders platform-specific radio styles
 ///
@@ -134,7 +135,9 @@ class _IOSRadio<T> extends StatelessWidget {
     final brightness = MediaQuery.platformBrightnessOf(context);
     final isDark = brightness == Brightness.dark;
 
-    return GestureDetector(
+    return IOSSelectionControl(
+      checked: _selected,
+      inGroup: true,
       onTap: onChanged == null
           ? null
           : () {
