@@ -100,9 +100,7 @@ class iOS26SliderView: NSObject, FlutterPlatformView {
         sliderControl.isUserInteractionEnabled = true
         _view.isUserInteractionEnabled = true
 
-        // Set min/max values
-        sliderControl.minimumValue = minValue
-        sliderControl.maximumValue = maxValue
+        applyRange()
 
         // Extract initial configuration
         if let config = args as? [String: Any] {
@@ -163,6 +161,17 @@ class iOS26SliderView: NSObject, FlutterPlatformView {
         impact.impactOccurred()
     }
 
+    private func applyRange() {
+        // Keep the intermediate range valid even for disjoint ranges.
+        if minValue > sliderControl.maximumValue {
+            sliderControl.maximumValue = maxValue
+            sliderControl.minimumValue = minValue
+        } else {
+            sliderControl.minimumValue = minValue
+            sliderControl.maximumValue = maxValue
+        }
+    }
+
     private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "setValue":
@@ -174,14 +183,9 @@ class iOS26SliderView: NSObject, FlutterPlatformView {
 
         case "setRange":
             if let args = call.arguments as? [String: Any] {
-                if let min = args["min"] as? Double {
-                    minValue = Float(min)
-                    sliderControl.minimumValue = minValue
-                }
-                if let max = args["max"] as? Double {
-                    maxValue = Float(max)
-                    sliderControl.maximumValue = maxValue
-                }
+                if let min = args["min"] as? Double { minValue = Float(min) }
+                if let max = args["max"] as? Double { maxValue = Float(max) }
+                applyRange()
             }
             result(nil)
 
@@ -195,16 +199,14 @@ class iOS26SliderView: NSObject, FlutterPlatformView {
             result(nil)
 
         case "setActiveColor":
-            if let args = call.arguments as? [String: Any],
-               let argb = args["color"] as? Int {
-                sliderControl.minimumTrackTintColor = UIColor(argb: argb)
+            if let args = call.arguments as? [String: Any] {
+                sliderControl.minimumTrackTintColor = (args["color"] as? Int).map { UIColor(argb: $0) }
             }
             result(nil)
 
         case "setThumbColor":
-            if let args = call.arguments as? [String: Any],
-               let argb = args["color"] as? Int {
-                sliderControl.thumbTintColor = UIColor(argb: argb)
+            if let args = call.arguments as? [String: Any] {
+                sliderControl.thumbTintColor = (args["color"] as? Int).map { UIColor(argb: $0) }
             }
             result(nil)
 
