@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+* **FIX**: `AdaptiveSlider` on iOS 26 now applies new bounds before the value and restores native track and thumb colors when overrides are cleared.
+
 ## [1.1.0]
 * **FIX**: iOS 26: the toolbar follows the app's text direction. In a right-to-left app (Arabic, Hebrew) the back button and the leading group sit on the right, the trailing group on the left, and the back chevron points right, as in a native app; the bar was fixed left-to-right (#189)
 * **NEW**: iPhone Duo (open): `AdaptiveScaffold.extendBody` now also lets the body run under the strip that holds the vertical bar, as it does under a bottom bar elsewhere. The strip stays in the body's `MediaQuery.padding`, so a `SafeArea` still keeps content clear of it, and a page can draw under the bar or place its own controls beside it (#190)
