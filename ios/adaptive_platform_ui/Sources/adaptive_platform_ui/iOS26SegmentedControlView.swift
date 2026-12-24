@@ -79,41 +79,7 @@ class iOS26SegmentedControlView: NSObject, FlutterPlatformView {
         _view.isUserInteractionEnabled = true
 
         if let config = args as? [String: Any] {
-            // Check for SF symbols first
-            if let sfSymbols = config["sfSymbols"] as? [String], !sfSymbols.isEmpty {
-                // Use SF symbols for segments
-                for (index, symbolName) in sfSymbols.enumerated() {
-                    if let image = UIImage(systemName: symbolName) {
-                        segmentedControl.insertSegment(with: image, at: index, animated: false)
-                    } else {
-                        // Fallback if symbol not found
-                        print("⚠️ SF Symbol not found: \(symbolName)")
-                    }
-                }
-
-                // Apply icon size if provided
-                if let iconSizeNumber = config["iconSize"] as? NSNumber {
-                    let iconSize = CGFloat(iconSizeNumber.doubleValue)
-                    let configuration = UIImage.SymbolConfiguration(pointSize: iconSize)
-                    for i in 0..<segmentedControl.numberOfSegments {
-                        if let image = segmentedControl.imageForSegment(at: i) {
-                            segmentedControl.setImage(image.withConfiguration(configuration), forSegmentAt: i)
-                        }
-                    }
-                }
-
-                // Apply icon color if provided
-                if let iconColorValue = config["iconColor"] as? Int {
-                    let iconColor = colorFromARGB(iconColorValue)
-                    segmentedControl.setTitleTextAttributes([.foregroundColor: iconColor], for: .normal)
-                }
-            }
-            // Otherwise use labels
-            else if let labels = config["labels"] as? [String] {
-                for (index, label) in labels.enumerated() {
-                    segmentedControl.insertSegment(withTitle: label, at: index, animated: false)
-                }
-            }
+            configureSegments(config)
 
             // Set enabled state
             if let enabled = config["enabled"] as? Bool {
@@ -130,11 +96,6 @@ class iOS26SegmentedControlView: NSObject, FlutterPlatformView {
             }
             if let selectedTextColorValue = config["selectedTextColor"] as? Int {
                 selectedTextColor = colorFromARGB(selectedTextColorValue)
-            }
-
-            // Set selected index
-            if let selectedIndex = config["selectedIndex"] as? Int, selectedIndex >= 0 {
-                segmentedControl.selectedSegmentIndex = selectedIndex
             }
 
             // Apply dark mode
@@ -156,6 +117,38 @@ class iOS26SegmentedControlView: NSObject, FlutterPlatformView {
         ])
 
         segmentedControl.addTarget(self, action: #selector(segmentChanged), for: .valueChanged)
+    }
+
+    private func configureSegments(_ config: [String: Any]) {
+        segmentedControl.removeAllSegments()
+        let labels = config["labels"] as? [String] ?? []
+        if let symbols = config["sfSymbols"] as? [String], !symbols.isEmpty {
+            let size = config["iconSize"] as? NSNumber
+            let color = (config["iconColor"] as? Int).map(colorFromARGB)
+            for (index, symbol) in symbols.enumerated() {
+                guard var image = UIImage(systemName: symbol) else {
+                    // Keep callback indices aligned when a symbol is unavailable.
+                    let title = labels.indices.contains(index) ? labels[index] : symbol
+                    segmentedControl.insertSegment(withTitle: title, at: index, animated: false)
+                    continue
+                }
+                if let size = size {
+                    image = image.withConfiguration(UIImage.SymbolConfiguration(pointSize: CGFloat(size.doubleValue)))
+                }
+                if let color = color {
+                    image = image.withTintColor(color, renderingMode: .alwaysOriginal)
+                }
+                segmentedControl.insertSegment(with: image, at: index, animated: false)
+            }
+        } else {
+            for (index, label) in labels.enumerated() {
+                segmentedControl.insertSegment(withTitle: label, at: index, animated: false)
+            }
+        }
+
+        let index = config["selectedIndex"] as? Int ?? UISegmentedControl.noSegment
+        segmentedControl.selectedSegmentIndex = (0..<segmentedControl.numberOfSegments).contains(index)
+            ? index : UISegmentedControl.noSegment
     }
 
     private func colorFromARGB(_ argb: Int) -> UIColor {
@@ -205,6 +198,19 @@ class iOS26SegmentedControlView: NSObject, FlutterPlatformView {
 
     private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "setEnabled":
+            if let args = call.arguments as? [String: Any], let enabled = args["enabled"] as? Bool {
+                segmentedControl.isEnabled = enabled
+            }
+            result(nil)
+
+        case "setSegments":
+            if let args = call.arguments as? [String: Any] {
+                configureSegments(args)
+                applyTheme()
+            }
+            result(nil)
+
         case "setSelectedIndex":
             if let args = call.arguments as? [String: Any],
                let index = args["index"] as? Int {
