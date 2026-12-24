@@ -1,3 +1,6 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 group 'com.berkaycatak.adaptive_platform_ui'
 version '1.0'
 
@@ -21,8 +24,20 @@ rootProject.allprojects {
     }
 }
 
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
+// Flutter 3.44+ reads this file's text and warns about every plugin with an
+// `apply plugin: 'kotlin-android'` line, even inside an `if`. AGP 9 compiles
+// Kotlin itself (built-in Kotlin) unless the app sets
+// android.builtInKotlin=false, so KGP is applied only for AGP < 9 or that
+// opt-out, through pluginManager.
+pluginManager.apply('com.android.library')
+
+def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize('.')[0] as int
+def builtInKotlin = agpMajor >= 9 && providers.gradleProperty('android.builtInKotlin')
+    .map { it.toBoolean() }
+    .getOrElse(true)
+if (!builtInKotlin) {
+    pluginManager.apply('kotlin-android')
+}
 
 android {
     namespace 'com.berkaycatak.adaptive_platform_ui'
@@ -36,10 +51,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = '17'
-    }
-
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
@@ -50,5 +61,12 @@ android {
 
     dependencies {
         implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
+    }
+}
+
+// Works with KGP and with built-in Kotlin, unlike android.kotlinOptions.
+tasks.withType(KotlinCompile).configureEach {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_17
     }
 }

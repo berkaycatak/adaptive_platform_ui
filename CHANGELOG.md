@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+* **FIX**: Android: with AGP 9 and built-in Kotlin (the default) the plugin no longer applies the Kotlin Gradle Plugin, so Flutter stops listing it among the plugins that "apply Kotlin Gradle Plugin (KGP)" and will fail to build in future versions. KGP is still applied with AGP 8 or when the app sets `android.builtInKotlin=false`, and the JVM target is set on the Kotlin compile tasks instead of `kotlinOptions`, which only exists with KGP
+
 ## [1.1.0]
 * **FIX**: iOS 26: the toolbar follows the app's text direction. In a right-to-left app (Arabic, Hebrew) the back button and the leading group sit on the right, the trailing group on the left, and the back chevron points right, as in a native app; the bar was fixed left-to-right (#189)
 * **NEW**: iPhone Duo (open): `AdaptiveScaffold.extendBody` now also lets the body run under the strip that holds the vertical bar, as it does under a bottom bar elsewhere. The strip stays in the body's `MediaQuery.padding`, so a `SafeArea` still keeps content clear of it, and a page can draw under the bar or place its own controls beside it (#190)
