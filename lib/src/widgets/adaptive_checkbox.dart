@@ -1,6 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../platform/platform_info.dart';
+import 'ios_selection_control.dart';
 
 /// An adaptive checkbox that renders platform-specific checkbox styles
 ///
@@ -137,7 +138,9 @@ class _IOSCheckbox extends StatelessWidget {
         ? CupertinoColors.systemGrey3.darkColor
         : CupertinoColors.systemGrey4.color;
 
-    return GestureDetector(
+    return IOSSelectionControl(
+      checked: value ?? false,
+      mixed: tristate ? value == null : null,
       onTap: onChanged == null
           ? null
           : () {
