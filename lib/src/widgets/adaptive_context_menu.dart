@@ -73,10 +73,12 @@ class AdaptiveContextMenu extends StatelessWidget {
     return CupertinoContextMenu.builder(
       actions: actions.map((action) {
         return CupertinoContextMenuAction(
-          onPressed: () {
-            Navigator.of(context, rootNavigator: true).pop();
-            Future.microtask(() => action.onPressed());
-          },
+          onPressed: action.isDisabled
+              ? null
+              : () {
+                  Navigator.of(context, rootNavigator: true).pop();
+                  Future.microtask(() => action.onPressed());
+                },
           isDestructiveAction: action.isDestructive,
           trailingIcon: action.icon is IconData
               ? action.icon as IconData

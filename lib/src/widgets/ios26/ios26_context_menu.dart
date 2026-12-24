@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -32,6 +33,8 @@ class _IOS26ContextMenuState extends State<IOS26ContextMenu> {
   final _boundaryKey = GlobalKey();
   MethodChannel? _channel;
   bool? _lastIsDark;
+  late Map<String, Object> _actions = _actionParams();
+  late String _configuration = jsonEncode(_actions);
 
   bool get _isDark =>
       MediaQuery.platformBrightnessOf(context) == Brightness.dark;
@@ -48,9 +51,33 @@ class _IOS26ContextMenuState extends State<IOS26ContextMenu> {
     super.dispose();
   }
 
+  Map<String, Object> _actionParams() => {
+    'labels': widget.actions.map((a) => a.title).toList(),
+    'sfSymbols': widget.actions
+        .map((a) => a.icon is String ? a.icon as String : '')
+        .toList(),
+    'enabled': widget.actions.map((a) => !a.isDisabled).toList(),
+    'isDestructive': widget.actions.map((a) => a.isDestructive).toList(),
+  };
+
+  @override
+  void didUpdateWidget(IOS26ContextMenu oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // UIKit reads action attributes only when the view is created. Retire
+    // its channel immediately so late selections cannot target new actions.
+    final actions = _actionParams();
+    final configuration = jsonEncode(actions);
+    if (_configuration != configuration) {
+      _channel?.setMethodCallHandler(null);
+      _channel = null;
+      _actions = actions;
+      _configuration = configuration;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final labels = widget.actions.map((a) => a.title).toList();
+    final configuration = _configuration;
     return Listener(
       onPointerDown: (_) => _sendPreview(),
       child: _ChildFirstHitTestStack(
@@ -58,19 +85,9 @@ class _IOS26ContextMenuState extends State<IOS26ContextMenu> {
           RepaintBoundary(key: _boundaryKey, child: widget.child),
           Positioned.fill(
             child: UiKitView(
-              key: ValueKey(labels.join('_')),
+              key: ValueKey(configuration),
               viewType: 'adaptive_platform_ui/ios26_context_menu',
-              creationParams: <String, dynamic>{
-                'labels': labels,
-                'sfSymbols': widget.actions
-                    .map((a) => a.icon is String ? a.icon as String : '')
-                    .toList(),
-                'enabled': widget.actions.map((a) => !a.isDisabled).toList(),
-                'isDestructive': widget.actions
-                    .map((a) => a.isDestructive)
-                    .toList(),
-                'isDark': _isDark,
-              },
+              creationParams: <String, dynamic>{..._actions, 'isDark': _isDark},
               creationParamsCodec: const StandardMessageCodec(),
               hitTestBehavior: PlatformViewHitTestBehavior.translucent,
               gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
@@ -78,7 +95,9 @@ class _IOS26ContextMenuState extends State<IOS26ContextMenu> {
                   () => LongPressGestureRecognizer(),
                 ),
               },
-              onPlatformViewCreated: _onCreated,
+              onPlatformViewCreated: (id) {
+                if (mounted && _configuration == configuration) _onCreated(id);
+              },
             ),
           ),
         ],
@@ -94,8 +113,12 @@ class _IOS26ContextMenuState extends State<IOS26ContextMenu> {
 
   Future<dynamic> _onMethodCall(MethodCall call) async {
     if (call.method == 'itemSelected') {
-      final index = ((call.arguments as Map?)?['index'] as num?)?.toInt();
-      if (index != null) widget.actions[index].onPressed();
+      final index = (call.arguments as Map?)?['index'];
+      if (index is! int || index < 0 || index >= widget.actions.length) {
+        return null;
+      }
+      final action = widget.actions[index];
+      if (!action.isDisabled) action.onPressed();
     }
     return null;
   }
