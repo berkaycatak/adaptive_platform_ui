@@ -33,7 +33,8 @@ class AdaptiveListTile extends StatelessWidget {
   /// Additional content displayed below the title.
   final Widget? subtitle;
 
-  /// A widget to display after the title.
+  /// A widget to display after the title. On iOS it moves below the text
+  /// when the two cannot fit side by side.
   final Widget? trailing;
 
   /// Called when the user taps this list tile.
@@ -77,6 +78,38 @@ class AdaptiveListTile extends StatelessWidget {
   Widget _buildCupertinoListTile(BuildContext context) {
     final isDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
 
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (title != null)
+          DefaultTextStyle(
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w400,
+              color: enabled
+                  ? (isDark ? CupertinoColors.white : CupertinoColors.black)
+                  : (isDark
+                        ? CupertinoColors.systemGrey
+                        : CupertinoColors.systemGrey2),
+            ),
+            child: title!,
+          ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 2),
+          DefaultTextStyle(
+            style: TextStyle(
+              fontSize: 14,
+              color: isDark
+                  ? CupertinoColors.systemGrey
+                  : CupertinoColors.systemGrey2,
+            ),
+            child: subtitle!,
+          ),
+        ],
+      ],
+    );
+
     Widget child = Container(
       padding:
           padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -107,41 +140,15 @@ class AdaptiveListTile extends StatelessWidget {
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 12)],
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (title != null)
-                  DefaultTextStyle(
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w400,
-                      color: enabled
-                          ? (isDark
-                                ? CupertinoColors.white
-                                : CupertinoColors.black)
-                          : (isDark
-                                ? CupertinoColors.systemGrey
-                                : CupertinoColors.systemGrey2),
-                    ),
-                    child: title!,
+            child: trailing == null
+                ? content
+                : OverflowBar(
+                    alignment: MainAxisAlignment.spaceBetween,
+                    spacing: 12,
+                    overflowSpacing: 4,
+                    children: [content, trailing!],
                   ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  DefaultTextStyle(
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: isDark
-                          ? CupertinoColors.systemGrey
-                          : CupertinoColors.systemGrey2,
-                    ),
-                    child: subtitle!,
-                  ),
-                ],
-              ],
-            ),
           ),
-          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
         ],
       ),
     );
